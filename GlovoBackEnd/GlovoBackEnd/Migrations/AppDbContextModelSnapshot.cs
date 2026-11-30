@@ -86,6 +86,127 @@ namespace GlovoBackEnd.Migrations
                     b.ToTable("BranchProducts", (string)null);
                 });
 
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientCartEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Carts");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientCartItemEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CartId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchProductId");
+
+                    b.HasIndex("CartId");
+
+                    b.ToTable("CartItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientCartItem_Quantity_Positive", "\"Quantity\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientOrderEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("TotalPrice")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientOrderItemEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BranchProductId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientOrderItem_Quantity_Positive", "\"Quantity\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.CompanyBranchEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -411,6 +532,9 @@ namespace GlovoBackEnd.Migrations
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
+
+                    b.Property<Guid>("CartId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -768,6 +892,66 @@ namespace GlovoBackEnd.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientCartEntity", b =>
+                {
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Identity.UserEntity", "User")
+                        .WithOne("ClientCart")
+                        .HasForeignKey("GlovoBackEnd.Domain.Entities.Company.ClientCartEntity", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientCartItemEntity", b =>
+                {
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Company.BranchProductEntity", "BranchProduct")
+                        .WithMany("ClientCartItems")
+                        .HasForeignKey("BranchProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Company.ClientCartEntity", "Cart")
+                        .WithMany("ClientCartItems")
+                        .HasForeignKey("CartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BranchProduct");
+
+                    b.Navigation("Cart");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientOrderEntity", b =>
+                {
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Identity.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientOrderItemEntity", b =>
+                {
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Company.BranchProductEntity", "BranchProduct")
+                        .WithMany("ClientOrderItems")
+                        .HasForeignKey("BranchProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Company.ClientOrderEntity", "Order")
+                        .WithMany("ClientOrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("BranchProduct");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.CompanyBranchEntity", b =>
                 {
                     b.HasOne("GlovoBackEnd.Domain.Entities.Company.CompanyEntity", "Company")
@@ -924,6 +1108,23 @@ namespace GlovoBackEnd.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.BranchProductEntity", b =>
+                {
+                    b.Navigation("ClientCartItems");
+
+                    b.Navigation("ClientOrderItems");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientCartEntity", b =>
+                {
+                    b.Navigation("ClientCartItems");
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientOrderEntity", b =>
+                {
+                    b.Navigation("ClientOrderItems");
+                });
+
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.CompanyBranchEntity", b =>
                 {
                     b.Navigation("ProductCategories");
@@ -966,6 +1167,8 @@ namespace GlovoBackEnd.Migrations
 
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Identity.UserEntity", b =>
                 {
+                    b.Navigation("ClientCart");
+
                     b.Navigation("UserRoles");
                 });
 

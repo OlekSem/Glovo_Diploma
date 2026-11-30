@@ -23,7 +23,7 @@ public class ClientAuthController(
     RoleManager<RoleEntity> roleManager,
     IJwtTokenService jwtTokenService,
     IEmailService emailService,
-    IConfiguration configuration) : ControllerBase
+    IConfiguration configuration, ICartService cartService) : ControllerBase
 {
     private const string ClientRole = "Client";
     private const string AccessCookie = "Client_access_token";
@@ -44,12 +44,16 @@ public class ClientAuthController(
             FirstName = dto.FirstName,
             LastName = dto.LastName,
             DateCreated = DateTime.UtcNow,
-            EmailConfirmed = false
+            EmailConfirmed = false,
         };
 
         var result = await userManager.CreateAsync(user, dto.Password);
         if (!result.Succeeded)
             return BadRequest(result.Errors);
+        
+        
+        
+        
 
         if (!await roleManager.RoleExistsAsync(ClientRole))
             await roleManager.CreateAsync(new RoleEntity { Name = ClientRole });
@@ -74,7 +78,7 @@ public class ClientAuthController(
     }
 
     [HttpPost("confirm-email")]
-    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmClientEmailDto dto)
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmClientEmailDto dto, CancellationToken cancellationToken)
     {
         const string invalid = "Invalid or expired confirmation code.";
 
@@ -90,7 +94,8 @@ public class ClientAuthController(
         var update = await userManager.UpdateAsync(user);
         if (!update.Succeeded)
             return StatusCode(500, new { message = "Could not confirm email." });
-
+        
+        await cartService.CreateCart(user.Id, cancellationToken);
         return Ok(new { message = "Email confirmed. You can now log in." });
     }
 

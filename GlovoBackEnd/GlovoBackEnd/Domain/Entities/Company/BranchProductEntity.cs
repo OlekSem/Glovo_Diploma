@@ -9,4 +9,7 @@ public class BranchProductEntity : BaseEntity<Guid>
     public Guid ProductId { get; set; }
     public CompanyProductEntity Product { get; set; } = null!;
     public bool IsAvailable { get; set; }
+
+    public List<ClientCartItemEntity> ClientCartItems { get; set; } = new();
+    public List<ClientOrderItemEntity> ClientOrderItems { get; set; } = new();
 }

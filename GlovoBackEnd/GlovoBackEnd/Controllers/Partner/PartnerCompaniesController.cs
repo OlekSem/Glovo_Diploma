@@ -112,12 +112,12 @@ public class PartnerCompaniesController(
 
     [HttpPut("{companyId:guid}/images/icon")]
     [RequestSizeLimit(8 * 1024 * 1024)]
-    public Task<ActionResult<CompanyResponseDto>> UploadIcon(Guid companyId, [FromForm] IFormFile? file) =>
+    public Task<ActionResult<CompanyResponseDto>> UploadIcon(Guid companyId, IFormFile? file) =>
         UploadCompanyImage(companyId, file, ImageUploadKind.CompanyIcon);
 
     [HttpPut("{companyId:guid}/images/banner")]
     [RequestSizeLimit(8 * 1024 * 1024)]
-    public Task<ActionResult<CompanyResponseDto>> UploadBanner(Guid companyId, [FromForm] IFormFile? file) =>
+    public Task<ActionResult<CompanyResponseDto>> UploadBanner(Guid companyId, IFormFile? file) =>
         UploadCompanyImage(companyId, file, ImageUploadKind.CompanyBanner);
 
     [HttpGet("{companyId:guid}/branches")]

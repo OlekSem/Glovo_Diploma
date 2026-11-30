@@ -136,7 +136,7 @@ public class PartnerCompanyCatalogController(
 
     [HttpPut("products/{productId:guid}/image")]
     [RequestSizeLimit(8 * 1024 * 1024)]
-    public async Task<ActionResult<ProductResponseDto>> UploadProductImage(Guid companyId, Guid productId, [FromForm] IFormFile? file)
+    public async Task<ActionResult<ProductResponseDto>> UploadProductImage(Guid companyId, Guid productId, IFormFile? file)
     {
         if (!TryGetPartnerId(out var partnerId)) return Unauthorized(new { message = "Invalid partner session." });
         var product = await FindProduct(companyId, productId, partnerId);

@@ -1,5 +1,7 @@
 using GlovoBackEnd.Domain.Entities.Company;
+using GlovoBackEnd.Models.Dtos.Cart;
 using GlovoBackEnd.Models.Dtos.Company;
+using GlovoBackEnd.Models.Dtos.Order;
 
 namespace GlovoBackEnd.Mappers;
 
@@ -19,12 +21,11 @@ public static class CompanyMapper
             companyBranch.Phone, companyBranch.Email,
             companyBranch.Locality, companyBranch.Region,
             companyBranch.Address);
-    public static ClientProductResponseDto ToClientProductResponseDto(
-        this IGrouping<Guid, BranchProductEntity> group)
-    {
-        var product = group.First().Product;
 
-        return new ClientProductResponseDto(
+    // Базовий мапінг: один товар + список філій
+    public static ClientProductResponseDto ToClientProductResponseDto(
+        this CompanyProductEntity product, List<Guid> branchIds)
+        => new(
             product.Id,
             product.CompanyId,
             product.CategoryId,
@@ -35,8 +36,36 @@ public static class CompanyMapper
             product.Calories,
             product.WeightOrVolume,
             product.WeightType,
-            group.Select(x => x.BranchId).ToList()
-        );
+            branchIds);
+
+    // Група по ProductId (для GetProductsByBranchesId)
+    public static ClientProductResponseDto ToClientProductResponseDto(
+        this IGrouping<Guid, BranchProductEntity> group)
+        => group.First().Product
+            .ToClientProductResponseDto(group.Select(x => x.BranchId).ToList());
+
+    // Один BranchProductEntity
+    public static ClientProductResponseDto ToClientProductResponseDto(
+        this BranchProductEntity branchProduct)
+        => branchProduct.Product
+            .ToClientProductResponseDto([branchProduct.BranchId]);
+
+    // Кошик
+    public static ClientCartItemResponseDto ToClientCartItemResponseDto(this ClientCartItemEntity cartItem)
+        => new(
+            cartItem.Id,
+            cartItem.BranchProduct.ToClientProductResponseDto(),
+            cartItem.Quantity);
+
+    public static ClientCartItemEntity ToClientCartItemEntity(this AddClientCartItemDto addClientCartItemDto)
+    {
+        var clientCartItemEntity = new ClientCartItemEntity();
+        clientCartItemEntity.BranchProductId = addClientCartItemDto.BranchProductId;
+        clientCartItemEntity.Quantity = addClientCartItemDto.Quantity;
+        return clientCartItemEntity;
     }
 
+    
+    
+        
 }
