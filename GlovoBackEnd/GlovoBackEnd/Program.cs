@@ -194,6 +194,7 @@ catch (Exception ex)
 
 
 builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
 // Jwt Token Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IPasswordHasher<PartnerEntity>, PasswordHasher<PartnerEntity>>();
@@ -215,7 +216,8 @@ builder.Services.AddHttpClient<IGeocodingService, NominatimGeocodingService>(cli
     client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("uk");
     client.Timeout = TimeSpan.FromSeconds(10);
 });
-
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 
 

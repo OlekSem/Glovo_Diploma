@@ -35,6 +35,11 @@ public class AppDbContext : IdentityDbContext<
     public DbSet<ProductAddonItemEntity> ProductAddonItems => Set<ProductAddonItemEntity>();
     public DbSet<BranchProductCategoryEntity> BranchProductCategories => Set<BranchProductCategoryEntity>();
     public DbSet<BranchProductEntity> BranchProducts => Set<BranchProductEntity>();
+    public DbSet<ClientCartItemEntity> CartItems => Set<ClientCartItemEntity>();
+    public DbSet<ClientCartEntity> Carts => Set<ClientCartEntity>();
+    public DbSet<ClientOrderItemEntity> OrderItems => Set<ClientOrderItemEntity>();
+    public DbSet<ClientOrderEntity> Orders => Set<ClientOrderEntity>();
+    
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -194,5 +199,15 @@ public class AppDbContext : IdentityDbContext<
             availability.HasOne(x => x.Branch).WithMany(x => x.Products).HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Cascade);
             availability.HasOne(x => x.Product).WithMany(x => x.Branches).HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Cascade);
         });
+        
+        modelBuilder.Entity<ClientCartItemEntity>()
+            .ToTable(table => table.HasCheckConstraint(
+                "CK_ClientCartItem_Quantity_Positive",
+                "\"Quantity\" > 0"));
+
+        modelBuilder.Entity<ClientOrderItemEntity>()
+            .ToTable(table => table.HasCheckConstraint(
+                "CK_ClientOrderItem_Quantity_Positive",
+                "\"Quantity\" > 0"));
     }
 }

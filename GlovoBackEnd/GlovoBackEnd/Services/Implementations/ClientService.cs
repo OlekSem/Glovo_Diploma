@@ -1,8 +1,10 @@
 using GlovoBackEnd.Data;
+using GlovoBackEnd.Domain.Entities.Company;
 using GlovoBackEnd.Mappers;
 using GlovoBackEnd.Models.Address;
 using GlovoBackEnd.Models.Dtos.Client;
 using GlovoBackEnd.Models.Dtos.Company;
+using GlovoBackEnd.Models.Dtos.Order;
 using GlovoBackEnd.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,5 +41,41 @@ public class ClientService(AppDbContext dbContext) : IClientService
             .GroupBy(x => x.ProductId)
             .Select(g => g.ToClientProductResponseDto())
             .ToList();
+    }
+
+    public async Task CreateOrder(Guid userId, CancellationToken cancellationToken)
+    {
+        var cartItems = await dbContext.CartItems
+            .Where(x => x.Cart.UserId == userId && !x.IsDeleted)
+            .Include(x => x.BranchProduct)
+            .ThenInclude(bp => bp.Product)
+            .ToListAsync(cancellationToken);
+
+        if (cartItems.Count == 0) throw new Exception("No cart items found");
+
+        var order = new ClientOrderEntity
+        {
+            UserId = userId,
+            ClientOrderItems = cartItems.Select(x => new ClientOrderItemEntity
+            {
+                BranchProductId = x.BranchProductId,
+                ProductName = x.BranchProduct.Product.Name,
+                UnitPrice = x.BranchProduct.Product.Price,
+                Quantity = x.Quantity
+            }).ToList()
+        };
+        order.TotalPrice = order.ClientOrderItems.Sum(i => i.UnitPrice * i.Quantity);
+
+        dbContext.Orders.Add(order);
+
+        foreach (var cartItem in cartItems)
+            cartItem.IsDeleted = true;
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        
+
+
+
+
     }
 }
