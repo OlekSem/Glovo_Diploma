@@ -154,6 +154,9 @@ namespace GlovoBackEnd.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<decimal?>("TotalPrice")
                         .HasColumnType("numeric");
 

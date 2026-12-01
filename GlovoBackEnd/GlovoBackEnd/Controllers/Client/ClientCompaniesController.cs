@@ -23,13 +23,13 @@ public class ClientCompaniesController(IClientService clientService,  ICartServi
     public async Task<IActionResult> AddItemToCart(AddClientCartItemDto cartItemDto, CancellationToken cancellationToken)
     {
         await cartService.AddItemToCart(cartItemDto, cancellationToken);
-        return Ok();
+        return Ok("Item has been added");
     }
 
     [HttpPost("order")]
-    public async Task<IActionResult> Order(Guid userId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Order(CancellationToken cancellationToken)
     {
-        await clientService.CreateOrder(userId, cancellationToken);
-        return Ok();
+        await clientService.CreateOrder(cancellationToken);
+        return Ok("Order has been created");
     }
 }

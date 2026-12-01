@@ -7,5 +7,5 @@ public interface IClientService
 {
     Task<IReadOnlyList<ClientCompanyResponseDto>> GetAll(ClientAddressDto clientAddressDto);
     Task<IReadOnlyList<ClientProductResponseDto>> GetProductsByBranchesId(List<Guid> branchIds);
-    Task CreateOrder(Guid userId, CancellationToken cancellationToken);
+    Task CreateOrder(CancellationToken cancellationToken);
 }

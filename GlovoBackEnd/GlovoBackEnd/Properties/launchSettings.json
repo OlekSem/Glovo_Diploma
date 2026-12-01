@@ -4,7 +4,7 @@
     "http": {
       "commandName": "Project",
       "dotnetRunMessages": true,
-      "launchBrowser": false,
+      "launchBrowser": true,
       "testapplicationUrl": "http://localhost:5285",
       "applicationUrl": "http://*:5285",
       
