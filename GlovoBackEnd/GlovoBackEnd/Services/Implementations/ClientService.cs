@@ -2,6 +2,7 @@ using GlovoBackEnd.Data;
 using GlovoBackEnd.Domain.Entities.Company;
 using GlovoBackEnd.Domain.Enums;
 using GlovoBackEnd.Mappers;
+using GlovoBackEnd.Hubs;
 using GlovoBackEnd.Models.Address;
 using GlovoBackEnd.Models.Dtos.Client;
 using GlovoBackEnd.Models.Dtos.Company;
@@ -11,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GlovoBackEnd.Services.Implementations;
 
-public class ClientService(AppDbContext dbContext, IAuthService authService) : IClientService
+public class ClientService(AppDbContext dbContext, IAuthService authService, BranchOrderNotifications notifications) : IClientService
 {
     public async Task<IReadOnlyList<ClientCompanyResponseDto>> GetAll(ClientAddressDto clientAddressDto)
     {
@@ -34,7 +35,7 @@ public class ClientService(AppDbContext dbContext, IAuthService authService) : I
         GetProductsByBranchesId(List<Guid> branchIds)
     {
         var branchProducts = await dbContext.BranchProducts
-            .Where(x => branchIds.Contains(x.BranchId) && x.IsAvailable)
+            .Where(x => branchIds.Contains(x.BranchId) && x.IsAvailable && !x.IsDeleted)
             .Include(x => x.Product)
             .ToListAsync();
 
@@ -70,11 +71,15 @@ public class ClientService(AppDbContext dbContext, IAuthService authService) : I
         order.TotalPrice = order.ClientOrderItems.Sum(i => i.UnitPrice * i.Quantity);
 
         dbContext.Orders.Add(order);
+        var branchIds = cartItems.Select(x => x.BranchProduct.BranchId).Distinct().ToArray();
+        foreach (var branchId in branchIds)
+            dbContext.BranchOrders.Add(new BranchOrderEntity { Order = order, BranchId = branchId, CourierConfirmed = true });
 
         foreach (var cartItem in cartItems)
             cartItem.IsDeleted = true;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+        await notifications.NotifyAsync(branchIds);
         
 
 

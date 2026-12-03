@@ -93,7 +93,7 @@ export interface CreateProductDto {
     weightType?: "g" | "ml" | null;
 }
 
-export interface UpdateProductDto extends CreateProductDto {}
+export type UpdateProductDto = CreateProductDto;
 
 export interface CreateProductAddonGroupDto {
     name: string;
@@ -103,3 +103,10 @@ export interface CreateProductAddonGroupDto {
 }
 export interface BranchMenuCategory { id: string; name: string; isAvailable: boolean; }
 export interface BranchMenuProduct { id: string; name: string; description: string; price: number; imageUrl?: string | null; isAvailable: boolean; }
+
+export interface BranchOrder {
+    id: string;
+    dateCreated: string;
+    readyAt: string | null;
+    items: Array<{id: string; name: string; quantity: number}>;
+}

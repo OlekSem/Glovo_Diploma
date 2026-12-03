@@ -1,5 +1,6 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 import APP_ENV from "../../env/index";
+import {partnerBaseQuery} from "./partnerBaseQuery";
 import type {
     AuthPartnerResponseDto,
     ChangePasswordDto,
@@ -19,10 +20,8 @@ import type {
 
 export const authApi = createApi({
     reducerPath: "authApi",
-    baseQuery: fetchBaseQuery({
-        baseUrl: `${APP_ENV.API_URL}/api/partner/auth`,
-        credentials: "include", // Enables sending/receiving HttpOnly cookies
-    }),
+    baseQuery: partnerBaseQuery(`${APP_ENV.API_URL}/api/partner/auth`,
+        (endpoint) => ["getMe", "updateProfile", "changePassword"].includes(endpoint)),
     tagTypes: ["Auth", "User"],
     endpoints: (builder) => ({
         register: builder.mutation<RegistrationResponse, RegisterPartnerDto>({
