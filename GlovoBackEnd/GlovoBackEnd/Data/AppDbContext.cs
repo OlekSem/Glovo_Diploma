@@ -209,5 +209,7 @@ public class AppDbContext : IdentityDbContext<
             .ToTable(table => table.HasCheckConstraint(
                 "CK_ClientOrderItem_Quantity_Positive",
                 "\"Quantity\" > 0"));
+        
+        
     }
 }

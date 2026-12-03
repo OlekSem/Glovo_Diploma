@@ -23,7 +23,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Domain\Enums\" />
       <Folder Include="Hubs\" />
       <Folder Include="Middleware\" />
     </ItemGroup>
