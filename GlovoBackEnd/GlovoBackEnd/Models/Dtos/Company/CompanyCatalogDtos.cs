@@ -71,6 +71,8 @@ public sealed record ProductAddonGroupResponseDto(
     IReadOnlyCollection<ProductAddonItemResponseDto> Items,
     DateTime DateCreated
 );
+public sealed record ClientBranchProductDto(Guid BranchId, Guid BranchProductId);
+
 public sealed record ClientProductResponseDto(
     Guid Id,
     Guid CompanyId,
@@ -82,5 +84,6 @@ public sealed record ClientProductResponseDto(
     int? Calories,
     decimal? WeightOrVolume,
     string? WeightType,
-    List<Guid> AvailableBranchIds
+    List<Guid> AvailableBranchIds,
+    List<ClientBranchProductDto> BranchProducts
     );

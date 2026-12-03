@@ -5,6 +5,7 @@ using Amazon.Runtime;
 using Amazon.S3;
 using Core.Services;
 using GlovoBackEnd.Data;
+using GlovoBackEnd.Hubs;
 using GlovoBackEnd.Domain.Entities.Identity;
 using GlovoBackEnd.Domain.Entities.Partner;
 using GlovoBackEnd.Services.Implementations;
@@ -108,7 +109,7 @@ builder.Services.AddAuthentication(options =>
                 var path = context.Request.Path;
                 var cookies = context.Request.Cookies;
 
-                if (path.StartsWithSegments("/api/partner"))
+                if (path.StartsWithSegments("/api/partner") || path.StartsWithSegments("/hubs/partner"))
                     context.Token = cookies["partner_access_token"];
                 else if (path.StartsWithSegments("/api/client"))
                     context.Token = cookies["client_access_token"];
@@ -194,6 +195,8 @@ catch (Exception ex)
 
 
 builder.Services.AddAuthorization();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<BranchOrderNotifications>();
 builder.Services.AddHttpContextAccessor();
 // Jwt Token Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
@@ -266,11 +269,16 @@ if (app.Environment.IsDevelopment())
 }
 
 
+var webSocketOptions = new WebSocketOptions();
+foreach (var origin in originsList) webSocketOptions.AllowedOrigins.Add(origin);
+app.UseWebSockets(webSocketOptions);
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<BranchOrdersHub>("/hubs/partner/branch-orders", options =>
+    options.CloseOnAuthenticationExpiration = true);
 
 app.Run();

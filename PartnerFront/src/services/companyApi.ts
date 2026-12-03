@@ -1,14 +1,12 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
 import APP_ENV from "../../env";
-import type {BranchMenuCategory, BranchMenuProduct, Company, CompanyBranch, CompanyProduct, CreateCompanyBranchDto, CreateCompanyDto, CreateProductAddonGroupDto, CreateProductDto, ProductAddonGroup, ProductCategory, UpdateCompanyDto, UpdateProductDto} from "../interfaces/company";
+import {partnerBaseQuery} from "./partnerBaseQuery";
+import type {BranchOrder, BranchMenuCategory, BranchMenuProduct, Company, CompanyBranch, CompanyProduct, CreateCompanyBranchDto, CreateCompanyDto, CreateProductAddonGroupDto, CreateProductDto, ProductAddonGroup, ProductCategory, UpdateCompanyDto, UpdateProductDto} from "../interfaces/company";
 
 export const companyApi = createApi({
     reducerPath: "companyApi",
-    baseQuery: fetchBaseQuery({
-        baseUrl: `${APP_ENV.API_URL}/api/partner/companies`,
-        credentials: "include",
-    }),
-    tagTypes: ["Companies", "CompanyBranches", "ProductCategories", "Products", "ProductAddons"],
+    baseQuery: partnerBaseQuery(`${APP_ENV.API_URL}/api/partner/companies`),
+    tagTypes: ["Companies", "CompanyBranches", "ProductCategories", "Products", "ProductAddons", "BranchOrders"],
     endpoints: (builder) => ({
         createCompany: builder.mutation<Company, CreateCompanyDto>({
             query: (payload) => ({ url: "", method: "POST", body: payload }),
@@ -106,6 +104,14 @@ export const companyApi = createApi({
             query: ({companyId, addonGroupId, group}) => ({url: `/${companyId}/catalog/addons/${addonGroupId}`, method: "PUT", body: group}),
             invalidatesTags: (_result, _error, {productId}) => [{type: "ProductAddons", id: productId}],
         }),
+        getBranchOrders: builder.query<BranchOrder[], {companyId: string; branchId: string}>({
+            query: ({companyId, branchId}) => `/${companyId}/branches/${branchId}/orders`,
+            providesTags: (_result, _error, {branchId}) => [{type: "BranchOrders", id: branchId}],
+        }),
+        markBranchOrderReady: builder.mutation<void, {companyId: string; branchId: string; orderId: string}>({
+            query: ({companyId, branchId, orderId}) => ({url: `/${companyId}/branches/${branchId}/orders/${orderId}/ready`, method: "PUT"}),
+            invalidatesTags: (_result, _error, {branchId}) => [{type: "BranchOrders", id: branchId}],
+        }),
         getBranchMenuCategories: builder.query<BranchMenuCategory[], {companyId: string; branchId: string}>({ query: ({companyId, branchId}) => `/${companyId}/branches/${branchId}/menu/categories`, providesTags: ["CompanyBranches"] }),
         setBranchMenuCategory: builder.mutation<void, {companyId: string; branchId: string; categoryId: string; isAvailable: boolean}>({ query: ({companyId, branchId, categoryId, isAvailable}) => ({url: `/${companyId}/branches/${branchId}/menu/categories/${categoryId}`, method: "PUT", body: {isAvailable}}), invalidatesTags: ["CompanyBranches"] }),
         getBranchMenuProducts: builder.query<BranchMenuProduct[], {companyId: string; branchId: string; categoryId: string}>({ query: ({companyId, branchId, categoryId}) => `/${companyId}/branches/${branchId}/menu/categories/${categoryId}/products`, providesTags: ["CompanyBranches"] }),
@@ -136,5 +142,6 @@ export const {
     useCreateProductAddonGroupMutation,
     useDeleteProductAddonGroupMutation,
     useUpdateProductAddonGroupMutation,
+    useGetBranchOrdersQuery, useMarkBranchOrderReadyMutation,
     useGetBranchMenuCategoriesQuery, useSetBranchMenuCategoryMutation, useGetBranchMenuProductsQuery, useSetBranchMenuProductMutation,
 } = companyApi;

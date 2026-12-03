@@ -7,6 +7,6 @@ public interface ICartService
 {
     Task CreateCart(Guid userId, CancellationToken cancellationToken);
     
-    Task AddItemToCart(AddClientCartItemDto cartItemDto, CancellationToken cancellationToken);
+    Task<bool> AddItemToCart(AddClientCartItemDto cartItemDto, CancellationToken cancellationToken);
     
 }
