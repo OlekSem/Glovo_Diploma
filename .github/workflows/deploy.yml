@@ -32,7 +32,7 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.AWS_HOST }}
-          username: ubuntu
+          username: sasha
           key: ${{ secrets.AWS_SSH_KEY }}
           script: |
             cd /home/ubuntu/glovo
