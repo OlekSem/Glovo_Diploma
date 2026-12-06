@@ -15,13 +15,13 @@ export default function TabsLayout() {
 
         if (!refreshToken) {
           // Якщо токена немає — користувач НЕ залогінений. Викидаємо на авторизацію.
-          router.replace("/(auth)/index");
+          router.replace("/(auth)");
         } else {
           setIsLoading(false);
         }
       } catch (error) {
         console.error("Помилка перевірки авторизації в табах:", error);
-        router.replace("/(auth)/index");
+        router.replace("/(auth)");
       }
     }
 
@@ -30,8 +30,8 @@ export default function TabsLayout() {
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff", justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color="#007AFF" />
+      <View style={{ flex: 1, backgroundColor: "#FFFFFF", justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" color="#E57439" />
       </View>
     );
   }

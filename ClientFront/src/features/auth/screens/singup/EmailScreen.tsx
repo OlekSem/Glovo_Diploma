@@ -1,27 +1,26 @@
 import React, { useRef, useState } from "react";
 import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  ActivityIndicator,
-  Alert,
-  TextInputProps,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import { useForm, Controller, Control } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-import { useRegisterMutation } from "../../../../store/service/apiAccount";
-import { getApiErrorMessage } from "../../../../utils/apiError";
-
-const GLOVO_YELLOW = "#FFC244";
-const GLOVO_GREEN = "#00A082";
+import AuthHeader from "@/components/AuthHeader";
+import AuthInput, { AuthInputRef } from "@/components/AuthInput";
+import PrimaryButton from "@/components/PrimaryButton";
+import { THEME } from "@/constants/theme";
+import { useRegisterMutation } from "@/store/service/apiAccount";
+import { getApiErrorMessage } from "@/utils/apiError";
 
 export const signupSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required"),
@@ -37,80 +36,48 @@ export const signupSchema = z.object({
 
 export type SignupFormData = z.infer<typeof signupSchema>;
 
-type FieldProps = {
-  control: Control<SignupFormData>;
-  name: keyof SignupFormData;
-  label: string;
-  error?: string;
-  inputRef?: React.RefObject<TextInput | null>;
-  onSubmitEditing?: () => void;
-  rightElement?: React.ReactNode;
-} & Omit<TextInputProps, "value" | "onChangeText" | "onBlur">;
-
-function Field({
-                 control,
-                 name,
-                 label,
-                 error,
-                 inputRef,
-                 onSubmitEditing,
-                 rightElement,
-                 ...inputProps
-               }: FieldProps) {
-  const [focused, setFocused] = useState(false);
-
-  const borderClass = error
-    ? "border-red-500"
-    : focused
-      ? "border-[#00A082]"
-      : "border-transparent";
-
+function RequirementRow({ met, label }: { met: boolean; label: string }) {
   return (
-    <View className="mb-4">
-      <Text className="text-sm font-semibold text-gray-700 mb-2">{label}</Text>
-      <Controller
-        control={control}
-        name={name}
-        render={({ field: { onChange, onBlur, value } }) => (
-          <View
-            className={`flex-row items-center h-14 bg-gray-100 rounded-2xl px-4 border-2 ${borderClass}`}
-          >
-            <TextInput
-              ref={inputRef}
-              className="flex-1 text-base text-gray-900"
-              placeholderTextColor="#A3A3A3"
-              value={value}
-              onChangeText={onChange}
-              onFocus={() => setFocused(true)}
-              onBlur={() => {
-                setFocused(false);
-                onBlur();
-              }}
-              onSubmitEditing={onSubmitEditing}
-              {...inputProps}
-            />
-            {rightElement}
-          </View>
-        )}
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
+      }}
+    >
+      <Ionicons
+        name={met ? "checkmark-circle" : "checkmark-circle-outline"}
+        size={17}
+        color={THEME.colors.textPrimary}
       />
-      {error && <Text className="text-xs text-red-500 mt-1">{error}</Text>}
+      <Text
+        style={{
+          fontFamily: THEME.fonts.regular,
+          fontSize: 16,
+          lineHeight: 26,
+          color: THEME.colors.textPrimary,
+        }}
+      >
+        {label}
+      </Text>
     </View>
   );
 }
 
-export default function SignupScreen() {
+export default function EmailScreen() {
   const router = useRouter();
   const [register, { isLoading }] = useRegisterMutation();
   const [showPassword, setShowPassword] = useState(false);
 
-  const lastNameRef = useRef<TextInput>(null);
-  const emailRef = useRef<TextInput>(null);
-  const passwordRef = useRef<TextInput>(null);
+  const lastNameRef = useRef<AuthInputRef>(null);
+  const emailRef = useRef<AuthInputRef>(null);
+  const passwordRef = useRef<AuthInputRef>(null);
 
   const {
     control,
     handleSubmit,
     setError,
+    watch,
     formState: { errors, isValid },
   } = useForm<SignupFormData>({
     resolver: zodResolver(signupSchema),
@@ -118,9 +85,15 @@ export default function SignupScreen() {
     mode: "onChange",
   });
 
+  const watchedPassword = watch("password", "");
+  const hasMinLength = watchedPassword.length >= 8;
+  const hasUpperAndLower =
+    /[A-Z]/.test(watchedPassword) && /[a-z]/.test(watchedPassword);
+  const hasNumber = /\d/.test(watchedPassword);
+
   const onSubmit = async (data: SignupFormData) => {
     try {
-      const res = await register({
+      await register({
         firstName: data.firstName.trim(),
         lastName: data.lastName.trim(),
         email: data.email.trim(),
@@ -144,154 +117,177 @@ export default function SignupScreen() {
     }
   };
 
-  const disabled = !isValid || isLoading;
-
   return (
-    <SafeAreaView
-      edges={["top"]}
-      className="flex-1"
-      style={{ backgroundColor: GLOVO_YELLOW }}
-    >
+    <SafeAreaView style={{ flex: 1, backgroundColor: THEME.colors.background }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1"
+        style={{ flex: 1 }}
       >
+        <AuthHeader
+          title="Continue with your email"
+          step={1}
+          onBack={() => router.back()}
+        />
+
         <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingHorizontal: THEME.layout.screenPaddingX,
+            paddingTop: 34,
+            paddingBottom: 32,
+          }}
           bounces={false}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Yellow header */}
-          <View className="px-5 pt-2 pb-8">
-            <TouchableOpacity
-              onPress={() => router.back()}
-              hitSlop={12}
-              className="w-10 h-10 rounded-full bg-white/60 items-center justify-center"
-            >
-              <Text className="text-xl font-bold text-gray-900">←</Text>
-            </TouchableOpacity>
-
-            <Text className="text-3xl font-extrabold text-gray-900 mt-6">
-              Become a client
-            </Text>
-            <Text className="text-base text-gray-800 mt-1">
-              Create your account and start ordering with Glovo.
-            </Text>
-          </View>
-
-          {/* White form card */}
-          <View className="flex-1 bg-white rounded-t-[32px] px-5 pt-8 pb-6">
-            <View className="flex-row gap-3">
-              <View className="flex-1">
-                <Field
-                  control={control}
-                  name="firstName"
-                  label="First name"
-                  placeholder="John"
-                  error={errors.firstName?.message}
-                  autoCapitalize="words"
-                  textContentType="givenName"
-                  returnKeyType="next"
-                  onSubmitEditing={() => lastNameRef.current?.focus()}
-                />
-              </View>
-              <View className="flex-1">
-                <Field
-                  control={control}
-                  name="lastName"
-                  label="Last name"
-                  placeholder="Doe"
-                  error={errors.lastName?.message}
-                  inputRef={lastNameRef}
-                  autoCapitalize="words"
-                  textContentType="familyName"
-                  returnKeyType="next"
-                  onSubmitEditing={() => emailRef.current?.focus()}
-                />
-              </View>
+          <View style={{ flexDirection: "row", gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Controller
+                control={control}
+                name="firstName"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <AuthInput
+                    label="First name"
+                    placeholder="John"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.firstName?.message}
+                    autoCapitalize="words"
+                    textContentType="givenName"
+                    returnKeyType="next"
+                    onSubmitEditing={() => lastNameRef.current?.focus()}
+                    containerStyle={{ marginBottom: 8 }}
+                  />
+                )}
+              />
             </View>
 
-            <Field
-              control={control}
-              name="email"
-              label="Email"
-              placeholder="example@example.com"
-              error={errors.email?.message}
-              inputRef={emailRef}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              returnKeyType="next"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-            />
+            <View style={{ flex: 1 }}>
+              <Controller
+                control={control}
+                name="lastName"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <AuthInput
+                    inputRef={lastNameRef}
+                    label="Last name"
+                    placeholder="Doe"
+                    value={value}
+                    onChangeText={onChange}
+                    onBlur={onBlur}
+                    error={errors.lastName?.message}
+                    autoCapitalize="words"
+                    textContentType="familyName"
+                    returnKeyType="next"
+                    onSubmitEditing={() => emailRef.current?.focus()}
+                    containerStyle={{ marginBottom: 8 }}
+                  />
+                )}
+              />
+            </View>
+          </View>
 
-            <Field
-              control={control}
-              name="password"
-              label="Password"
-              placeholder="At least 8 characters"
-              error={errors.password?.message}
-              inputRef={passwordRef}
-              secureTextEntry={!showPassword}
-              autoCapitalize="none"
-              autoCorrect={false}
-              textContentType="newPassword"
-              returnKeyType="done"
-              onSubmitEditing={handleSubmit(onSubmit)}
-              rightElement={
-                <TouchableOpacity
-                  onPress={() => setShowPassword((v) => !v)}
-                  hitSlop={10}
-                >
-                  <Text
-                    className="text-sm font-semibold"
-                    style={{ color: GLOVO_GREEN }}
+          <Controller
+            control={control}
+            name="email"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <AuthInput
+                inputRef={emailRef}
+                label="Your email"
+                placeholder="example@example"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                error={errors.email?.message}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                textContentType="emailAddress"
+                returnKeyType="next"
+                onSubmitEditing={() => passwordRef.current?.focus()}
+                containerStyle={{ marginBottom: 8 }}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <AuthInput
+                inputRef={passwordRef}
+                label="Your password"
+                placeholder="enter your password"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                error={errors.password?.message}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="newPassword"
+                returnKeyType="done"
+                onSubmitEditing={() => handleSubmit(onSubmit)()}
+                containerStyle={{ marginBottom: 8 }}
+                rightElement={
+                  <TouchableOpacity
+                    onPress={() => setShowPassword((v) => !v)}
+                    hitSlop={10}
+                    activeOpacity={0.6}
+                    style={{ padding: 6 }}
                   >
-                    {showPassword ? "Hide" : "Show"}
-                  </Text>
-                </TouchableOpacity>
-              }
+                    <Ionicons
+                      name={showPassword ? "eye-off-outline" : "eye-outline"}
+                      size={20}
+                      color={THEME.colors.eyeIcon}
+                    />
+                  </TouchableOpacity>
+                }
+              />
+            )}
+          />
+
+          <View style={{ marginTop: 2, marginBottom: 18 }}>
+            <RequirementRow met={hasMinLength} label="8 characters minimum" />
+            <RequirementRow
+              met={hasUpperAndLower}
+              label="an uppercase & lowercase letter"
             />
+            <RequirementRow met={hasNumber} label="a number" />
+          </View>
 
-            <Text className="text-xs text-gray-500 mb-6">
-              Use 8+ characters with an uppercase letter, a lowercase letter and a digit.
-            </Text>
+          <PrimaryButton
+            title="Continue"
+            onPress={handleSubmit(onSubmit)}
+            disabled={!isValid}
+            loading={isLoading}
+          />
 
-            <View className="flex-1" />
-
-            <TouchableOpacity
-              onPress={handleSubmit(onSubmit)}
-              disabled={disabled}
-              activeOpacity={0.85}
-              className="w-full h-14 rounded-full justify-center items-center"
+          <View style={{ marginTop: 18, alignItems: "center" }}>
+            <Text
               style={{
-                backgroundColor: disabled ? "#E5E5E5" : GLOVO_YELLOW,
+                fontFamily: THEME.fonts.regular,
+                fontSize: 16,
+                lineHeight: 26,
+                color: THEME.colors.textPrimary,
               }}
             >
-              {isLoading ? (
-                <ActivityIndicator color="#1A1A1A" />
-              ) : (
-                <Text
-                  className={`text-base font-bold ${
-                    disabled ? "text-gray-400" : "text-gray-900"
-                  }`}
-                >
-                  Continue
-                </Text>
-              )}
-            </TouchableOpacity>
-
+              Already have an account?
+            </Text>
             <TouchableOpacity
               onPress={() => router.replace("/(auth)/login")}
-              className="mt-4 items-center"
+              hitSlop={8}
+              activeOpacity={0.6}
             >
-              <Text className="text-sm text-gray-600">
-                Already have an account?{" "}
-                <Text className="font-bold" style={{ color: GLOVO_GREEN }}>
-                  Log in
-                </Text>
+              <Text
+                style={{
+                  fontFamily: THEME.fonts.bold,
+                  fontSize: 16,
+                  lineHeight: 26,
+                  color: THEME.colors.textPrimary,
+                }}
+              >
+                Sign in
               </Text>
             </TouchableOpacity>
           </View>

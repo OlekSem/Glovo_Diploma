@@ -1,7 +1,5 @@
-import SignUpStartScreen from "../../../features/auth/screens/singup/SignUpStartScreen"
+import SignUpStartScreen from "@/features/auth/screens/singup/SignUpStartScreen";
 
-export default function index() {
-  return (
-    <SignUpStartScreen/>
-  )
+export default function SignUpStartRoute() {
+  return <SignUpStartScreen />;
 }

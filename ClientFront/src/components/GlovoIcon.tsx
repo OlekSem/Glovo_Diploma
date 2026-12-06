@@ -1,30 +1,33 @@
-// components/GlovoIcon.tsx
-
 import React from "react";
-import { View, Image, useWindowDimensions } from "react-native";
+import { Image, ImageStyle, StyleProp, useWindowDimensions } from "react-native";
+import { THEME } from "@/constants/theme";
 
 interface GlovoIconProps {
-  size?: number;
+  width?: number;
+  style?: StyleProp<ImageStyle>;
 }
 
-export default function GlovoIcon({ size }: GlovoIconProps) {
-  const { width } = useWindowDimensions();
+const ASPECT_RATIO = THEME.layout.logoWidth / THEME.layout.logoHeight;
 
-  const iconSize = size ?? width * 0.25;
+export default function GlovoIcon({ width, style }: GlovoIconProps) {
+  const { width: screenWidth } = useWindowDimensions();
+
+  const maxWidth = Math.max(200, screenWidth - THEME.layout.screenPaddingX * 2);
+  const resolvedWidth = Math.min(width ?? THEME.layout.logoWidth, maxWidth);
+  const resolvedHeight = resolvedWidth / ASPECT_RATIO;
 
   return (
-    <View
-      className="items-center justify-center rounded-3xl bg-[#FFC244] overflow-hidden"
-      style={{
-        width: iconSize,
-        height: iconSize,
-      }}
-    >
-      <Image
-        source={require("@/../assets/icon.png")}
-        resizeMode="contain"
-        className="w-[75%] h-[75%]"
-      />
-    </View>
+    <Image
+      source={require("../../assets/images/brand-logo.png")}
+      resizeMode="contain"
+      accessibilityLabel="HopEat logo"
+      style={[
+        {
+          width: resolvedWidth,
+          height: resolvedHeight,
+        },
+        style,
+      ]}
+    />
   );
 }
