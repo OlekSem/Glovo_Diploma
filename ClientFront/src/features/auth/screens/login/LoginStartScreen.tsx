@@ -1,55 +1,79 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import React from "react";
+import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import GlovoIcon from "../../../../components/GlovoIcon";
+import GlovoIcon from "@/components/GlovoIcon";
+import PrimaryButton from "@/components/PrimaryButton";
+import AuthHeader from "@/components/AuthHeader";
+import { THEME } from "@/constants/theme";
 
 export default function LoginStartScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <View className="flex-1 p-6 justify-between">
+    <SafeAreaView style={{ flex: 1, backgroundColor: THEME.colors.background }}>
+      <AuthHeader onBack={() => router.replace("/(auth)")} />
 
-        <View className="mt-2 flex-row items-center">
-          <TouchableOpacity
-            onPress={() => router.replace("/(auth)")}
-            className="p-2 -ml-2"
-            activeOpacity={0.6}
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          paddingHorizontal: THEME.layout.screenPaddingX,
+          paddingBottom: 59,
+        }}
+      >
+        <GlovoIcon />
+
+        <Text
+          style={{
+            marginTop: 27,
+            fontFamily: THEME.fonts.bold,
+            fontSize: 30,
+            lineHeight: 48,
+            color: THEME.colors.textPrimary,
+            textAlign: "center",
+          }}
+        >
+          Sign in
+        </Text>
+
+        <PrimaryButton
+          title="Start"
+          onPress={() => router.push("/(auth)/login")}
+          style={{ marginTop: 12 }}
+        />
+
+        <View style={{ marginTop: 18, alignItems: "center" }}>
+          <Text
+            style={{
+              fontFamily: THEME.fonts.regular,
+              fontSize: 16,
+              lineHeight: 26,
+              color: THEME.colors.textPrimary,
+              textAlign: "center",
+            }}
           >
-            <Ionicons name="arrow-back" size={24} color="#000000" />
-          </TouchableOpacity>
-        </View>
-
-        <View className={"w-full flex-row justify-center"}>
-          <GlovoIcon/>
-        </View>
-        <Text className={"text-3xl font-bold text-center"}>Log in</Text>
-
-        <View className="mb-6 items-center">
-          <TouchableOpacity
-            onPress={() => router.push("/(auth)/login")}
-            activeOpacity={0.8}
-            className="w-full h-14 bg-yellow-400 rounded-full justify-center items-center mb-6"
-          >
-            <Text className="text-white text-base font-semibold">
-              Start
-            </Text>
-          </TouchableOpacity>
-
-          <Text className="text-sm text-gray-900 mb-1">
-            Don't have an account?
+            Don’t have an account?
           </Text>
           <TouchableOpacity
             onPress={() => router.push("/(auth)/signup")}
+            hitSlop={8}
             activeOpacity={0.6}
           >
-            <Text className="text-sm text-gray-900 font-bold underline">
+            <Text
+              style={{
+                fontFamily: THEME.fonts.bold,
+                fontSize: 16,
+                lineHeight: 26,
+                color: THEME.colors.textPrimary,
+                textAlign: "center",
+              }}
+            >
               Sign up
             </Text>
           </TouchableOpacity>
         </View>
-
       </View>
     </SafeAreaView>
   );

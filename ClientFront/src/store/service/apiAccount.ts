@@ -137,6 +137,17 @@ export const apiAccount = createApi({
     resendConfirmationEmail: builder.mutation<{ message: string }, { email: string }>({
       query: (body) => ({ url: "/api/client/auth/resend-confirmation-email", method: "POST", body }),
     }),
+
+    forgotPassword: builder.mutation<{ message: string }, { email: string }>({
+      query: (body) => ({ url: "/api/client/auth/forgot-password", method: "POST", body }),
+    }),
+
+    resetPassword: builder.mutation<
+      { message: string },
+      { email: string; token: string; newPassword: string }
+    >({
+      query: (body) => ({ url: "/api/client/auth/reset-password", method: "POST", body }),
+    }),
   }),
 });
 
@@ -148,5 +159,7 @@ export const {
   useGetMeQuery,
   useChangePasswordMutation,
   useConfirmEmailMutation,
-  useResendConfirmationEmailMutation
+  useResendConfirmationEmailMutation,
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
 } = apiAccount;

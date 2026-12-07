@@ -1,8 +1,5 @@
-import EmailScreen from "../../../features/auth/screens/singup/EmailScreen";
+import EmailScreen from "@/features/auth/screens/singup/EmailScreen";
 
-
-export default function login() {
-  return (
-    <EmailScreen />
-  )
-};
+export default function SignUpEmailRoute() {
+  return <EmailScreen />;
+}
