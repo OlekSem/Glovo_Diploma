@@ -24,6 +24,27 @@ namespace GlovoBackEnd.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.BranchOrderEntity", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CourierConfirmed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ReadyAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("OrderId", "BranchId");
+
+                    b.HasIndex("BranchId");
+
+                    b.ToTable("BranchOrders");
+                });
+
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.BranchProductCategoryEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -855,6 +876,25 @@ namespace GlovoBackEnd.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.BranchOrderEntity", b =>
+                {
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Company.CompanyBranchEntity", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Company.ClientOrderEntity", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.BranchProductCategoryEntity", b =>

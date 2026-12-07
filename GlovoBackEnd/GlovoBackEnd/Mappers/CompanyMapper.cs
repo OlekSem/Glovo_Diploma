@@ -24,7 +24,7 @@ public static class CompanyMapper
 
     // Базовий мапінг: один товар + список філій
     public static ClientProductResponseDto ToClientProductResponseDto(
-        this CompanyProductEntity product, List<Guid> branchIds)
+        this CompanyProductEntity product, List<ClientBranchProductDto> branchProducts)
         => new(
             product.Id,
             product.CompanyId,
@@ -36,19 +36,20 @@ public static class CompanyMapper
             product.Calories,
             product.WeightOrVolume,
             product.WeightType,
-            branchIds);
+            branchProducts.Select(x => x.BranchId).ToList(),
+            branchProducts);
 
     // Група по ProductId (для GetProductsByBranchesId)
     public static ClientProductResponseDto ToClientProductResponseDto(
         this IGrouping<Guid, BranchProductEntity> group)
         => group.First().Product
-            .ToClientProductResponseDto(group.Select(x => x.BranchId).ToList());
+            .ToClientProductResponseDto(group.Select(x => new ClientBranchProductDto(x.BranchId, x.Id)).ToList());
 
     // Один BranchProductEntity
     public static ClientProductResponseDto ToClientProductResponseDto(
         this BranchProductEntity branchProduct)
         => branchProduct.Product
-            .ToClientProductResponseDto([branchProduct.BranchId]);
+            .ToClientProductResponseDto([new ClientBranchProductDto(branchProduct.BranchId, branchProduct.Id)]);
 
     // Кошик
     public static ClientCartItemResponseDto ToClientCartItemResponseDto(this ClientCartItemEntity cartItem)

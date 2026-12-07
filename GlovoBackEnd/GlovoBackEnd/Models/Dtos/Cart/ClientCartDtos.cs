@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using GlovoBackEnd.Models.Dtos.Company;
 
 namespace GlovoBackEnd.Models.Dtos.Cart;
@@ -15,6 +16,6 @@ public sealed record ClientCartResponseDto(
 
 public sealed record AddClientCartItemDto(
     Guid BranchProductId,
-    int Quantity
+    [Range(1, int.MaxValue)] int Quantity
 );
     

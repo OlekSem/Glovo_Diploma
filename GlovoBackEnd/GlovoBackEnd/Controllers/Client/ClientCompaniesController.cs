@@ -22,7 +22,8 @@ public class ClientCompaniesController(IClientService clientService,  ICartServi
     [HttpPost("add-to-cart")]
     public async Task<IActionResult> AddItemToCart(AddClientCartItemDto cartItemDto, CancellationToken cancellationToken)
     {
-        await cartService.AddItemToCart(cartItemDto, cancellationToken);
+        if (!await cartService.AddItemToCart(cartItemDto, cancellationToken))
+            return BadRequest(new { message = "Товар філії не знайдено. Використайте branchProductId з меню." });
         return Ok("Item has been added");
     }
 

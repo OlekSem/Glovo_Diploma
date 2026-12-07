@@ -39,12 +39,19 @@ public class AppDbContext : IdentityDbContext<
     public DbSet<ClientCartEntity> Carts => Set<ClientCartEntity>();
     public DbSet<ClientOrderItemEntity> OrderItems => Set<ClientOrderItemEntity>();
     public DbSet<ClientOrderEntity> Orders => Set<ClientOrderEntity>();
+    public DbSet<BranchOrderEntity> BranchOrders => Set<BranchOrderEntity>();
     
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasPostgresExtension("postgis");
+        modelBuilder.Entity<BranchOrderEntity>(branchOrder =>
+        {
+            branchOrder.HasKey(x => new { x.OrderId, x.BranchId });
+            branchOrder.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+            branchOrder.HasOne(x => x.Branch).WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
+        });
 
         // Configure custom UserRole relationship if needed
         modelBuilder.Entity<UserRoleEntity>(userRole =>
