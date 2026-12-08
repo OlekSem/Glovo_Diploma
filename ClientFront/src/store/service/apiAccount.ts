@@ -1,6 +1,7 @@
-import {logout as logoutAction} from "../slices/authSlice";
+import { logout as logoutAction } from "../slices/authSlice";
 import { createApi } from "@reduxjs/toolkit/query/react";
-import {baseQueryWithReauth} from "../../utils/fetchBaseQuery";
+import { baseQueryWithReauth } from "../../utils/fetchBaseQuery";
+import { apiCompanies } from "./apiCompanies";
 
 
 export interface clientUser {
@@ -102,14 +103,16 @@ export const apiAccount = createApi({
           // 1. Clear secure store tokens & set state.accessToken = null
           dispatch(logoutAction());
 
-          // 2. Completely reset the RTK Query cache (wipes getMe data)
+          // 2. Completely reset the RTK Query cache (wipes getMe & companies data)
           dispatch(apiAccount.util.resetApiState());
+          dispatch(apiCompanies.util.resetApiState());
         } catch (error) {
           console.error("Server logout failed:", error);
 
           // Optional fallback: Force local logout anyway if the server token is invalid/expired
           dispatch(logoutAction());
           dispatch(apiAccount.util.resetApiState());
+          dispatch(apiCompanies.util.resetApiState());
         }
       },
     }),

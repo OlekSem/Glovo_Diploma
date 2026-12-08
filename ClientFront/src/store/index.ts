@@ -2,17 +2,22 @@ import { configureStore } from "@reduxjs/toolkit";
 import { type TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
 
 
-import {apiAccount} from "./service/apiAccount";
+import { apiAccount } from "./service/apiAccount";
+import { apiCompanies } from "./service/apiCompanies";
 import authSlice from "./slices/authSlice";
+import locationSlice from "./slices/locationSlice";
 
 export const store = configureStore({
   reducer: {
     [apiAccount.reducerPath]: apiAccount.reducer,
+    [apiCompanies.reducerPath]: apiCompanies.reducer,
     auth: authSlice,
+    location: locationSlice,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
       .concat(apiAccount.middleware)
+      .concat(apiCompanies.middleware),
 });
 
 // Типи, які знаходяться у Redux
