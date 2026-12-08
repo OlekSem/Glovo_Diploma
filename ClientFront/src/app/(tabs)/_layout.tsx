@@ -39,11 +39,11 @@ export default function TabsLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={"house.fill"}/>
+        <NativeTabs.Trigger.Label>Заклади</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={"storefront.fill"}/>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Профіль</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={"person.fill"}/>
       </NativeTabs.Trigger>
     </NativeTabs>

@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import { Provider } from "react-redux";
-import { Slot } from "expo-router";
+import { Stack } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -30,7 +30,7 @@ export default function RootLayout() {
     <Provider store={store}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
-        <Slot />
+        <Stack screenOptions={{ headerShown: false }} />
       </SafeAreaProvider>
     </Provider>
   );

@@ -1,7 +1,5 @@
-import HomeScreen from "@/features/orders/HomeScreen";
+import CompaniesScreen from "@/features/companies/screens/CompaniesScreen";
 
-export default function index() {
-  return(
-    <HomeScreen/>
-  )
+export default function IndexRoute() {
+  return <CompaniesScreen />;
 }

@@ -27,10 +27,12 @@ interface CustomFetchArgs extends FetchArgs {
   };
 }
 
-interface RefreshResponse {
+interface RefreshTokens {
   accessToken: string;
   refreshToken: string;
 }
+
+type RefreshResponse = RefreshTokens | { tokens?: RefreshTokens };
 
 const baseQuery = fetchBaseQuery({
   baseUrl: `${APP_ENV.API_URL}`,
@@ -92,7 +94,7 @@ export const baseQueryWithReauth: BaseQueryFn<
     if (!refreshPromise) {
       refreshPromise = baseQuery(
         {
-          url: "/client/auth/refresh",
+          url: "/api/client/auth/refresh",
           method: "POST",
           body: { refreshToken },
         },
@@ -113,7 +115,11 @@ export const baseQueryWithReauth: BaseQueryFn<
       return result;
     }
 
-    const tokens = refreshResult.data as RefreshResponse;
+    const refreshData = refreshResult.data as RefreshResponse | undefined;
+    const tokens =
+      refreshData && "tokens" in refreshData
+        ? refreshData.tokens
+        : (refreshData as RefreshTokens | undefined);
 
     if (!tokens?.accessToken || !tokens?.refreshToken) {
       await logoutAndRedirect(api);
