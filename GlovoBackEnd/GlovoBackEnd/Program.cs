@@ -225,7 +225,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 
 
-var allowedOrigins = builder.Configuration["CORS:AllowedOrigins"] ?? "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:8081,http://localhost:8082,http://16.192.175.236,http://16.192.175.236:8082,https://16.192.175.236";
+var allowedOrigins = builder.Configuration["CORS:AllowedOrigins"] ?? "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:8081,http://localhost:8082,http://16.192.175.236,http://16.192.175.236:8082,https://16.192.175.236,https://partner-hopit.numexa.online";
 var originsList = allowedOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
 builder.Services.AddCors(options =>

@@ -12,6 +12,7 @@
       - "5000:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
+      - AppSettings__FrontendUrl=${PARTNER_FRONTEND_URL:-https://partner-hopit.numexa.online}
     networks:
       - glovo-network
 
