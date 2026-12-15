@@ -169,6 +169,9 @@ namespace GlovoBackEnd.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("CourierId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("timestamp with time zone");
 
@@ -185,6 +188,8 @@ namespace GlovoBackEnd.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CourierId");
 
                     b.HasIndex("UserId");
 
@@ -967,11 +972,17 @@ namespace GlovoBackEnd.Migrations
 
             modelBuilder.Entity("GlovoBackEnd.Domain.Entities.Company.ClientOrderEntity", b =>
                 {
+                    b.HasOne("GlovoBackEnd.Domain.Entities.Identity.UserEntity", "Courier")
+                        .WithMany()
+                        .HasForeignKey("CourierId");
+
                     b.HasOne("GlovoBackEnd.Domain.Entities.Identity.UserEntity", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Courier");
 
                     b.Navigation("User");
                 });
