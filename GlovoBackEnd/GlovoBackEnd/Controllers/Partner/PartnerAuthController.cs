@@ -27,7 +27,7 @@ public class PartnerAuthController(
     private const string AccessCookie = "partner_access_token";
     private const string RefreshCookie = "partner_refresh_token";
     private const string RefreshCookiePath = "/api/partner/auth";
-    private readonly string _frontendUrl = configuration["AppSettings:FrontendUrl"] ?? "http://localhost:5173";
+    private readonly string _frontendUrl = (configuration["AppSettings:FrontendUrl"] ?? "http://localhost:5174").TrimEnd('/');
 
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterPartnerDto dto)
