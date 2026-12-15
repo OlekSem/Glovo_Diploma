@@ -7,6 +7,10 @@ public class ClientOrderEntity : BaseEntity<Guid>
 {
     public UserEntity? User { get; set; }
     public Guid UserId { get; set; }
+    
+    // Courier (null until claimed)
+    public UserEntity? Courier { get; set; }
+    public Guid? CourierId { get; set; }
 
     public List<ClientOrderItemEntity>? ClientOrderItems { get; set; } = new List<ClientOrderItemEntity>();
 
