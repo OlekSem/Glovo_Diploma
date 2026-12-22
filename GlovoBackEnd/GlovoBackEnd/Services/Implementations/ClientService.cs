@@ -45,16 +45,17 @@ public class ClientService(AppDbContext dbContext, IAuthService authService, Bra
             .ToList();
     }
 
-    public async Task CreateOrder(CancellationToken cancellationToken)
+    public async Task CreateOrder(List<Guid> ids, CancellationToken cancellationToken)
     {
         var userId = await authService.GetUserIdAsync();
         var cartItems = await dbContext.CartItems
-            .Where(x => x.Cart.UserId == userId && !x.IsDeleted)
+            .Where(x => x.Cart.UserId == userId && !x.IsDeleted && ids.Contains(x.Id))
             .Include(x => x.BranchProduct)
             .ThenInclude(bp => bp.Product)
             .ToListAsync(cancellationToken);
 
         if (cartItems.Count == 0) throw new Exception("No cart items found");
+        if(cartItems.Select(x => x.BranchProduct.BranchId).Distinct().Count() > 1) throw new Exception("Only one branch is allowed");
 
         var order = new ClientOrderEntity
         {
