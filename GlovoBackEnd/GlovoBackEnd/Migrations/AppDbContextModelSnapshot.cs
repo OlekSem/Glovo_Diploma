@@ -169,6 +169,9 @@ namespace GlovoBackEnd.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("BranchId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("CourierId")
                         .HasColumnType("uuid");
 
