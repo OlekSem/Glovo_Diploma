@@ -67,7 +67,8 @@ public class ClientService(AppDbContext dbContext, IAuthService authService, Bra
                 UnitPrice = x.BranchProduct.Product.Price,
                 Quantity = x.Quantity
             }).ToList(),
-            Status = OrderStatus.AwaitingPayment
+            Status = OrderStatus.AwaitingPayment,
+            BranchId = cartItems.Select(x => x.BranchProduct.BranchId).FirstOrDefault()
         };
         order.TotalPrice = order.ClientOrderItems.Sum(i => i.UnitPrice * i.Quantity);
 

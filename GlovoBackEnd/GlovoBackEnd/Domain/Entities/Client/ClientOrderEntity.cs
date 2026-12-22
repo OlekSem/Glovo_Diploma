@@ -16,5 +16,7 @@ public class ClientOrderEntity : BaseEntity<Guid>
 
     public decimal? TotalPrice { get; set; }
     
+    public Guid? BranchId { get; set; }
+    
     public OrderStatus Status { get; set; }
 }
