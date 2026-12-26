@@ -1270,31 +1270,36 @@ export default function CartScreen() {
             ) : null}
 
             <PrimaryButton
-              title="До закладів"
+              title="Мої замовлення"
               onPress={() => {
                 setOrderSuccess(null);
-                router.replace("/(tabs)");
+                router.replace("/(tabs)/orders");
               }}
               style={{ width: "100%", marginTop: 20 }}
             />
 
-            {cartItems.length > 0 ? (
-              <TouchableOpacity
-                onPress={() => setOrderSuccess(null)}
-                activeOpacity={0.7}
-                style={{ marginTop: 14, paddingVertical: 6 }}
+            <TouchableOpacity
+              onPress={() => {
+                setOrderSuccess(null);
+                if (cartItems.length === 0) {
+                  router.replace("/(tabs)");
+                }
+              }}
+              activeOpacity={0.7}
+              style={{ marginTop: 14, paddingVertical: 6 }}
+            >
+              <Text
+                style={{
+                  fontFamily: THEME.fonts.semiBold,
+                  fontSize: 14,
+                  color: THEME.colors.headingGreen,
+                }}
               >
-                <Text
-                  style={{
-                    fontFamily: THEME.fonts.semiBold,
-                    fontSize: 14,
-                    color: THEME.colors.headingGreen,
-                  }}
-                >
-                  Повернутися до кошика ({totalCartQuantity})
-                </Text>
-              </TouchableOpacity>
-            ) : null}
+                {cartItems.length > 0
+                  ? `Повернутися до кошика (${totalCartQuantity})`
+                  : "До закладів"}
+              </Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>

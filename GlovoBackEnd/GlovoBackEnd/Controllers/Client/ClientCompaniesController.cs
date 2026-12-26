@@ -84,4 +84,7 @@ public class ClientCompaniesController(IClientService clientService,  ICartServi
             });
         }
     }
+    [HttpGet("orders-list")]
+    public async Task<IActionResult> GetMyOrders(CancellationToken cancellationToken)
+        => Ok(await clientService.GetMyOrders(cancellationToken));
 }
