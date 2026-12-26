@@ -28,9 +28,9 @@ public class ClientCompaniesController(IClientService clientService,  ICartServi
     }
 
     [HttpPost("order")]
-    public async Task<IActionResult> Order(CancellationToken cancellationToken)
+    public async Task<IActionResult> Order([FromQuery] List<Guid> ids, CancellationToken cancellationToken)
     {
-        await clientService.CreateOrder(cancellationToken);
+        await clientService.CreateOrder(ids, cancellationToken);
         return Ok("Order has been created");
     }
 }
