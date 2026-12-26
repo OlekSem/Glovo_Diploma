@@ -5,6 +5,12 @@ namespace GlovoBackEnd.Models.Dtos.Cart;
 
 public sealed record ClientCartItemResponseDto(
     Guid Id,
+    Guid BranchProductId,
+    Guid BranchId,
+    Guid CompanyId,
+    string CompanyName,
+    string? CompanyIconUrl,
+    string BranchAddress,
     ClientProductResponseDto Product,
     int Quantity
 );
@@ -16,6 +22,10 @@ public sealed record ClientCartResponseDto(
 
 public sealed record AddClientCartItemDto(
     Guid BranchProductId,
+    [Range(1, int.MaxValue)] int Quantity
+);
+
+public sealed record UpdateClientCartItemQuantityDto(
     [Range(1, int.MaxValue)] int Quantity
 );
     

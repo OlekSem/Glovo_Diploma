@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   RefreshControl,
   ScrollView,
@@ -15,9 +16,14 @@ import PrimaryButton from "@/components/PrimaryButton";
 import { THEME } from "@/constants/theme";
 import { useAppSelector } from "@/store";
 import {
+  ClientCartItem,
   ClientProduct,
+  useAddToCartMutation,
+  useGetCartQuery,
   useGetCompaniesQuery,
   useGetCompanyMenuQuery,
+  useRemoveCartItemMutation,
+  useUpdateCartItemQuantityMutation,
 } from "@/store/service/apiCompanies";
 import { getApiErrorMessage } from "@/utils/apiError";
 
@@ -28,7 +34,25 @@ function formatPrice(price: number): string {
   return Number.isInteger(price) ? `${price} ₴` : `${price.toFixed(2)} ₴`;
 }
 
-function ProductCard({ product }: { product: ClientProduct }) {
+interface ProductCardProps {
+  product: ClientProduct;
+  branchProductId: string | null;
+  cartItem?: ClientCartItem;
+  isBusy: boolean;
+  onAdd: (branchProductId: string) => void;
+  onIncrement: (cartItem: ClientCartItem) => void;
+  onDecrement: (cartItem: ClientCartItem) => void;
+}
+
+function ProductCard({
+  product,
+  branchProductId,
+  cartItem,
+  isBusy,
+  onAdd,
+  onIncrement,
+  onDecrement,
+}: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(product.imageUrl) && !imageFailed;
 
@@ -47,13 +71,12 @@ function ProductCard({ product }: { product: ClientProduct }) {
   return (
     <View
       style={{
-        flexDirection: "row",
         backgroundColor: THEME.colors.white,
         borderRadius: 20,
         padding: 14,
         marginBottom: 12,
         borderWidth: 1.5,
-        borderColor: THEME.colors.inputBg,
+        borderColor: cartItem ? THEME.colors.primary : THEME.colors.inputBg,
         shadowColor: "#121212",
         shadowOffset: { width: 0, height: 3 },
         shadowOpacity: 0.04,
@@ -61,61 +84,46 @@ function ProductCard({ product }: { product: ClientProduct }) {
         elevation: 1,
       }}
     >
-      <View
-        style={{
-          flex: 1,
-          paddingRight: 12,
-          justifyContent: "space-between",
-        }}
-      >
-        <View>
-          <Text
-            numberOfLines={2}
-            style={{
-              fontFamily: THEME.fonts.bold,
-              fontSize: 16,
-              lineHeight: 22,
-              color: THEME.colors.textPrimary,
-            }}
-          >
-            {product.name}
-          </Text>
-          {product.description ? (
+      <View style={{ flexDirection: "row" }}>
+        <View
+          style={{
+            flex: 1,
+            paddingRight: 12,
+            justifyContent: "space-between",
+          }}
+        >
+          <View>
             <Text
               numberOfLines={2}
               style={{
-                marginTop: 4,
-                fontFamily: THEME.fonts.regular,
-                fontSize: 13,
-                lineHeight: 18,
-                color: THEME.colors.textPlaceholder,
+                fontFamily: THEME.fonts.bold,
+                fontSize: 16,
+                lineHeight: 22,
+                color: THEME.colors.textPrimary,
               }}
             >
-              {product.description}
+              {product.name}
             </Text>
-          ) : null}
-        </View>
+            {product.description ? (
+              <Text
+                numberOfLines={2}
+                style={{
+                  marginTop: 4,
+                  fontFamily: THEME.fonts.regular,
+                  fontSize: 13,
+                  lineHeight: 18,
+                  color: THEME.colors.textPlaceholder,
+                }}
+              >
+                {product.description}
+              </Text>
+            ) : null}
+          </View>
 
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginTop: 12,
-          }}
-        >
-          <Text
-            style={{
-              fontFamily: THEME.fonts.bold,
-              fontSize: 17,
-              color: THEME.colors.primary,
-            }}
-          >
-            {formatPrice(product.price)}
-          </Text>
           {metaParts.length > 0 ? (
             <Text
               style={{
+                marginTop: 8,
                 fontFamily: THEME.fonts.medium,
                 fontSize: 12,
                 color: THEME.colors.textPlaceholder,
@@ -125,32 +133,175 @@ function ProductCard({ product }: { product: ClientProduct }) {
             </Text>
           ) : null}
         </View>
+
+        <View
+          style={{
+            width: 88,
+            height: 88,
+            borderRadius: 18,
+            backgroundColor: WARM_TINT,
+            overflow: "hidden",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {showImage ? (
+            <Image
+              source={{ uri: product.imageUrl! }}
+              resizeMode="cover"
+              style={{ width: "100%", height: "100%" }}
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <Ionicons
+              name="fast-food-outline"
+              size={28}
+              color={THEME.colors.primary}
+            />
+          )}
+        </View>
       </View>
 
+      {/* Price & Cart Controls */}
       <View
         style={{
-          width: 92,
-          height: 92,
-          borderRadius: 18,
-          backgroundColor: WARM_TINT,
-          overflow: "hidden",
+          flexDirection: "row",
           alignItems: "center",
-          justifyContent: "center",
+          justifyContent: "space-between",
+          marginTop: 12,
+          paddingTop: 10,
+          borderTopWidth: 1,
+          borderTopColor: THEME.colors.inputBg,
         }}
       >
-        {showImage ? (
-          <Image
-            source={{ uri: product.imageUrl! }}
-            resizeMode="cover"
-            style={{ width: "100%", height: "100%" }}
-            onError={() => setImageFailed(true)}
-          />
+        <Text
+          style={{
+            fontFamily: THEME.fonts.bold,
+            fontSize: 17,
+            color: THEME.colors.primary,
+          }}
+        >
+          {formatPrice(product.price)}
+        </Text>
+
+        {cartItem ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              backgroundColor: WARM_TINT,
+              borderRadius: THEME.layout.buttonRadius,
+              paddingHorizontal: 4,
+              paddingVertical: 4,
+              minWidth: 112,
+              justifyContent: "space-between",
+            }}
+          >
+            <TouchableOpacity
+              onPress={() => onDecrement(cartItem)}
+              disabled={isBusy}
+              activeOpacity={0.7}
+              hitSlop={6}
+              accessibilityLabel="Зменшити кількість"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 15,
+                backgroundColor: THEME.colors.white,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: isBusy ? 0.5 : 1,
+              }}
+            >
+              <Ionicons
+                name={cartItem.quantity === 1 ? "trash-outline" : "remove"}
+                size={16}
+                color={
+                  cartItem.quantity === 1
+                    ? THEME.colors.error
+                    : THEME.colors.primary
+                }
+              />
+            </TouchableOpacity>
+
+            <View
+              style={{
+                minWidth: 32,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {isBusy ? (
+                <ActivityIndicator size="small" color={THEME.colors.primary} />
+              ) : (
+                <Text
+                  style={{
+                    fontFamily: THEME.fonts.bold,
+                    fontSize: 15,
+                    color: THEME.colors.headingGreen,
+                  }}
+                >
+                  {cartItem.quantity}
+                </Text>
+              )}
+            </View>
+
+            <TouchableOpacity
+              onPress={() => onIncrement(cartItem)}
+              disabled={isBusy}
+              activeOpacity={0.7}
+              hitSlop={6}
+              accessibilityLabel="Збільшити кількість"
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 15,
+                backgroundColor: THEME.colors.primary,
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: isBusy ? 0.5 : 1,
+              }}
+            >
+              <Ionicons name="add" size={16} color={THEME.colors.white} />
+            </TouchableOpacity>
+          </View>
         ) : (
-          <Ionicons
-            name="fast-food-outline"
-            size={28}
-            color={THEME.colors.primary}
-          />
+          <TouchableOpacity
+            onPress={() => {
+              if (branchProductId) onAdd(branchProductId);
+            }}
+            disabled={!branchProductId || isBusy}
+            activeOpacity={0.8}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: THEME.colors.primary,
+              borderRadius: THEME.layout.buttonRadius,
+              paddingHorizontal: 16,
+              height: 36,
+              minWidth: 108,
+              opacity: !branchProductId || isBusy ? 0.55 : 1,
+            }}
+          >
+            {isBusy ? (
+              <ActivityIndicator size="small" color={THEME.colors.white} />
+            ) : (
+              <>
+                <Ionicons name="add" size={18} color={THEME.colors.white} />
+                <Text
+                  style={{
+                    marginLeft: 4,
+                    fontFamily: THEME.fonts.semiBold,
+                    fontSize: 14,
+                    color: THEME.colors.white,
+                  }}
+                >
+                  Додати
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
         )}
       </View>
     </View>
@@ -167,9 +318,48 @@ export default function CompanyDetailsScreen() {
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [bannerFailed, setBannerFailed] = useState(false);
   const [iconFailed, setIconFailed] = useState(false);
+  const [busyBranchProductId, setBusyBranchProductId] = useState<string | null>(
+    null
+  );
 
   const { data: companies = [], isLoading: isCompaniesLoading } =
     useGetCompaniesQuery({ region, locality }, { skip: !region || !locality });
+
+  const { data: cart } = useGetCartQuery();
+  const [addToCart] = useAddToCartMutation();
+  const [updateCartItemQuantity] = useUpdateCartItemQuantityMutation();
+  const [removeCartItem] = useRemoveCartItemMutation();
+
+  const cartItems = cart?.items ?? [];
+
+  const cartItemByBranchProductId = useMemo(() => {
+    const map = new Map<string, ClientCartItem>();
+    for (const item of cartItems) {
+      map.set(item.branchProductId, item);
+    }
+    return map;
+  }, [cartItems]);
+
+  const cartBranchIds = useMemo(
+    () => new Set(cartItems.map((item) => item.branchId)),
+    [cartItems]
+  );
+
+  const cartSummary = useMemo(() => {
+    let totalQuantity = 0;
+    let totalPrice = 0;
+    const branches = new Set<string>();
+    for (const item of cartItems) {
+      totalQuantity += item.quantity;
+      totalPrice += item.product.price * item.quantity;
+      branches.add(item.branchId);
+    }
+    return {
+      totalQuantity,
+      totalPrice,
+      uniqueBranchesCount: branches.size,
+    };
+  }, [cartItems]);
 
   const company = useMemo(
     () => companies.find((item) => item.id === companyId),
@@ -192,6 +382,72 @@ export default function CompanyDetailsScreen() {
   } = useGetCompanyMenuQuery(activeBranchIds, {
     skip: activeBranchIds.length === 0,
   });
+
+  const resolveBranchProductId = (product: ClientProduct): string | null => {
+    const branchProducts = product.branchProducts ?? [];
+    if (branchProducts.length === 0) return null;
+
+    if (selectedBranchId) {
+      const exact = branchProducts.find(
+        (bp) => bp.branchId === selectedBranchId
+      );
+      if (exact) return exact.branchProductId;
+    }
+
+    // Prefer a branch that already has items in the cart
+    const inCartBranch = branchProducts.find((bp) =>
+      cartBranchIds.has(bp.branchId)
+    );
+    if (inCartBranch) return inCartBranch.branchProductId;
+
+    return branchProducts[0].branchProductId;
+  };
+
+  const handleAddToCart = async (branchProductId: string) => {
+    if (busyBranchProductId) return;
+    setBusyBranchProductId(branchProductId);
+    try {
+      await addToCart({ branchProductId, quantity: 1 }).unwrap();
+    } catch (err) {
+      Alert.alert("Не вдалося додати товар", getApiErrorMessage(err));
+    } finally {
+      setBusyBranchProductId(null);
+    }
+  };
+
+  const handleIncrement = async (cartItem: ClientCartItem) => {
+    if (busyBranchProductId) return;
+    setBusyBranchProductId(cartItem.branchProductId);
+    try {
+      await updateCartItemQuantity({
+        cartItemId: cartItem.id,
+        quantity: cartItem.quantity + 1,
+      }).unwrap();
+    } catch (err) {
+      Alert.alert("Помилка оновлення кошика", getApiErrorMessage(err));
+    } finally {
+      setBusyBranchProductId(null);
+    }
+  };
+
+  const handleDecrement = async (cartItem: ClientCartItem) => {
+    if (busyBranchProductId) return;
+    setBusyBranchProductId(cartItem.branchProductId);
+    try {
+      if (cartItem.quantity <= 1) {
+        await removeCartItem(cartItem.id).unwrap();
+      } else {
+        await updateCartItemQuantity({
+          cartItemId: cartItem.id,
+          quantity: cartItem.quantity - 1,
+        }).unwrap();
+      }
+    } catch (err) {
+      Alert.alert("Помилка оновлення кошика", getApiErrorMessage(err));
+    } finally {
+      setBusyBranchProductId(null);
+    }
+  };
 
   if (isCompaniesLoading && !company) {
     return (
@@ -277,7 +533,9 @@ export default function CompanyDetailsScreen() {
     <View style={{ flex: 1, backgroundColor: THEME.colors.background }}>
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 44 }}
+        contentContainerStyle={{
+          paddingBottom: cartItems.length > 0 ? 128 : 44,
+        }}
         refreshControl={
           <RefreshControl
             refreshing={isMenuFetching && !isMenuLoading}
@@ -820,12 +1078,133 @@ export default function CompanyDetailsScreen() {
               </Text>
             </View>
           ) : (
-            menu.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))
+            menu.map((product) => {
+              const branchProductId = resolveBranchProductId(product);
+              const cartItem = branchProductId
+                ? cartItemByBranchProductId.get(branchProductId)
+                : undefined;
+
+              return (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  branchProductId={branchProductId}
+                  cartItem={cartItem}
+                  isBusy={
+                    branchProductId !== null &&
+                    busyBranchProductId === branchProductId
+                  }
+                  onAdd={handleAddToCart}
+                  onIncrement={handleIncrement}
+                  onDecrement={handleDecrement}
+                />
+              );
+            })
           )}
         </View>
       </ScrollView>
+
+      {/* Floating Cart Bar */}
+      {cartItems.length > 0 && (
+        <SafeAreaView
+          edges={["bottom"]}
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            paddingHorizontal: 20,
+            paddingTop: 10,
+            paddingBottom: 12,
+            backgroundColor: "rgba(255, 255, 255, 0.96)",
+            borderTopWidth: 1,
+            borderTopColor: THEME.colors.inputBg,
+          }}
+        >
+          <TouchableOpacity
+            onPress={() => router.push("/(tabs)/cart")}
+            activeOpacity={0.85}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              backgroundColor: THEME.colors.headingGreen,
+              borderRadius: THEME.layout.buttonRadius,
+              paddingHorizontal: 18,
+              height: 56,
+              shadowColor: "#121212",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.14,
+              shadowRadius: 10,
+              elevation: 5,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <View
+                style={{
+                  minWidth: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  backgroundColor: THEME.colors.primary,
+                  paddingHorizontal: 8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: THEME.fonts.bold,
+                    fontSize: 13,
+                    color: THEME.colors.white,
+                  }}
+                >
+                  {cartSummary.totalQuantity}
+                </Text>
+              </View>
+              <View style={{ marginLeft: 12 }}>
+                <Text
+                  style={{
+                    fontFamily: THEME.fonts.bold,
+                    fontSize: 15,
+                    color: THEME.colors.white,
+                  }}
+                >
+                  Перейти до кошика
+                </Text>
+                {cartSummary.uniqueBranchesCount > 1 ? (
+                  <Text
+                    style={{
+                      fontFamily: THEME.fonts.medium,
+                      fontSize: 11,
+                      color: "#FBD5BF",
+                    }}
+                  >
+                    Товари з {cartSummary.uniqueBranchesCount} закладів
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text
+                style={{
+                  fontFamily: THEME.fonts.bold,
+                  fontSize: 16,
+                  color: THEME.colors.white,
+                }}
+              >
+                {formatPrice(cartSummary.totalPrice)}
+              </Text>
+              <Ionicons
+                name="arrow-forward"
+                size={18}
+                color={THEME.colors.white}
+                style={{ marginLeft: 8 }}
+              />
+            </View>
+          </TouchableOpacity>
+        </SafeAreaView>
+      )}
     </View>
   );
 }

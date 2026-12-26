@@ -19,18 +19,69 @@ public class ClientCompaniesController(IClientService clientService,  ICartServi
     public async Task<IActionResult> GetMenu([FromQuery] List<Guid> branchIds)
         =>  Ok(await clientService.GetProductsByBranchesId(branchIds));
 
+    [HttpGet("cart")]
+    public async Task<IActionResult> GetCart(CancellationToken cancellationToken)
+        => Ok(await cartService.GetCart(cancellationToken));
+
     [HttpPost("add-to-cart")]
-    public async Task<IActionResult> AddItemToCart(AddClientCartItemDto cartItemDto, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddItemToCart([FromBody] AddClientCartItemDto cartItemDto, CancellationToken cancellationToken)
     {
-        if (!await cartService.AddItemToCart(cartItemDto, cancellationToken))
-            return BadRequest(new { message = "Товар філії не знайдено. Використайте branchProductId з меню." });
-        return Ok("Item has been added");
+        var item = await cartService.AddItemToCart(cartItemDto, cancellationToken);
+        if (item == null)
+            return BadRequest(new { message = "Товар філії не знайдено або він зараз недоступний." });
+        return Ok(item);
+    }
+
+    [HttpPatch("cart/{cartItemId:guid}")]
+    public async Task<IActionResult> UpdateCartItemQuantity(
+        Guid cartItemId,
+        [FromBody] UpdateClientCartItemQuantityDto dto,
+        CancellationToken cancellationToken)
+    {
+        var updated = await cartService.UpdateItemQuantity(cartItemId, dto.Quantity, cancellationToken);
+        if (updated == null)
+            return NotFound(new { message = "Позицію в кошику не знайдено." });
+        return Ok(updated);
+    }
+
+    [HttpDelete("cart/{cartItemId:guid}")]
+    public async Task<IActionResult> RemoveCartItem(Guid cartItemId, CancellationToken cancellationToken)
+    {
+        if (!await cartService.RemoveItemFromCart(cartItemId, cancellationToken))
+            return NotFound(new { message = "Позицію в кошику не знайдено." });
+        return Ok(new { message = "Позицію видалено з кошика." });
+    }
+
+    [HttpDelete("cart")]
+    public async Task<IActionResult> ClearCart(CancellationToken cancellationToken)
+    {
+        await cartService.ClearCart(cancellationToken);
+        return Ok(new { message = "Кошик очищено." });
     }
 
     [HttpPost("order")]
     public async Task<IActionResult> Order([FromQuery] List<Guid> ids, CancellationToken cancellationToken)
     {
-        await clientService.CreateOrder(ids, cancellationToken);
-        return Ok("Order has been created");
+        try
+        {
+            await clientService.CreateOrder(ids, cancellationToken);
+            return Ok(new { message = "Замовлення успішно створено." });
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "Only one branch is allowed")
+        {
+            return BadRequest(new
+            {
+                code = "MULTIPLE_BRANCHES",
+                message = "Одне замовлення можна оформити лише з одного закладу (філії). Оберіть товари з одного закладу."
+            });
+        }
+        catch (InvalidOperationException ex) when (ex.Message is "No cart items found" or "No cart items selected")
+        {
+            return BadRequest(new
+            {
+                code = "EMPTY_ORDER",
+                message = "Оберіть хоча б один товар із кошика для оформлення замовлення."
+            });
+        }
     }
 }

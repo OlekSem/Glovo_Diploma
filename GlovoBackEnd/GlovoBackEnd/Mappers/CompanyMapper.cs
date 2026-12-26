@@ -55,6 +55,12 @@ public static class CompanyMapper
     public static ClientCartItemResponseDto ToClientCartItemResponseDto(this ClientCartItemEntity cartItem)
         => new(
             cartItem.Id,
+            cartItem.BranchProductId,
+            cartItem.BranchProduct.BranchId,
+            cartItem.BranchProduct.Branch?.CompanyId ?? cartItem.BranchProduct.Product.CompanyId,
+            cartItem.BranchProduct.Branch?.Company?.Name ?? string.Empty,
+            cartItem.BranchProduct.Branch?.Company?.IconUrl,
+            cartItem.BranchProduct.Branch?.Address ?? string.Empty,
             cartItem.BranchProduct.ToClientProductResponseDto(),
             cartItem.Quantity);
 

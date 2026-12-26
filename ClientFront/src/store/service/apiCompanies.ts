@@ -28,6 +28,11 @@ export interface ClientAddressQuery {
   locality: string;
 }
 
+export interface ClientBranchProduct {
+  branchId: string;
+  branchProductId: string;
+}
+
 export interface ClientProduct {
   id: string;
   companyId: string;
@@ -40,12 +45,44 @@ export interface ClientProduct {
   weightOrVolume: number | null;
   weightType: string | null;
   availableBranchIds: string[];
+  branchProducts: ClientBranchProduct[];
+}
+
+export interface ClientCartItem {
+  id: string;
+  branchProductId: string;
+  branchId: string;
+  companyId: string;
+  companyName: string;
+  companyIconUrl: string | null;
+  branchAddress: string;
+  product: ClientProduct;
+  quantity: number;
+}
+
+export interface ClientCart {
+  id: string;
+  items: ClientCartItem[];
+}
+
+export interface AddToCartRequest {
+  branchProductId: string;
+  quantity: number;
+}
+
+export interface UpdateCartItemQuantityRequest {
+  cartItemId: string;
+  quantity: number;
+}
+
+export interface MessageResponse {
+  message: string;
 }
 
 export const apiCompanies = createApi({
   reducerPath: "apiCompanies",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Companies", "CompanyMenu"],
+  tagTypes: ["Companies", "CompanyMenu", "Cart"],
 
   endpoints: (builder) => ({
     getCompanies: builder.query<ClientCompany[], ClientAddressQuery>({
@@ -73,7 +110,74 @@ export const apiCompanies = createApi({
       },
       providesTags: ["CompanyMenu"],
     }),
+
+    getCart: builder.query<ClientCart, void>({
+      query: () => "/api/client/companies/cart",
+      providesTags: ["Cart"],
+    }),
+
+    addToCart: builder.mutation<ClientCartItem, AddToCartRequest>({
+      query: (body) => ({
+        url: "/api/client/companies/add-to-cart",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Cart"],
+    }),
+
+    updateCartItemQuantity: builder.mutation<
+      ClientCartItem,
+      UpdateCartItemQuantityRequest
+    >({
+      query: ({ cartItemId, quantity }) => ({
+        url: `/api/client/companies/cart/${encodeURIComponent(cartItemId)}`,
+        method: "PATCH",
+        body: { quantity },
+      }),
+      invalidatesTags: ["Cart"],
+    }),
+
+    removeCartItem: builder.mutation<MessageResponse, string>({
+      query: (cartItemId) => ({
+        url: `/api/client/companies/cart/${encodeURIComponent(cartItemId)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Cart"],
+    }),
+
+    clearCart: builder.mutation<MessageResponse, void>({
+      query: () => ({
+        url: "/api/client/companies/cart",
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Cart"],
+    }),
+
+    createOrder: builder.mutation<MessageResponse, string[]>({
+      query: (ids) => {
+        const search = ids
+          .map((id) => `ids=${encodeURIComponent(id)}`)
+          .join("&");
+
+        return {
+          url: search
+            ? `/api/client/companies/order?${search}`
+            : "/api/client/companies/order",
+          method: "POST",
+        };
+      },
+      invalidatesTags: ["Cart"],
+    }),
   }),
 });
 
-export const { useGetCompaniesQuery, useGetCompanyMenuQuery } = apiCompanies;
+export const {
+  useGetCompaniesQuery,
+  useGetCompanyMenuQuery,
+  useGetCartQuery,
+  useAddToCartMutation,
+  useUpdateCartItemQuantityMutation,
+  useRemoveCartItemMutation,
+  useClearCartMutation,
+  useCreateOrderMutation,
+} = apiCompanies;
