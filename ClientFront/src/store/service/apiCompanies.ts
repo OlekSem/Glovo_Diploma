@@ -79,10 +79,38 @@ export interface MessageResponse {
   message: string;
 }
 
+export type ClientOrderStatus =
+  | "Pending"
+  | "AwaitingPayment"
+  | "Paid"
+  | "Preparing"
+  | "ReadyForPickup"
+  | "CourierAssigned"
+  | "InDelivery"
+  | "Delivered"
+  | "Cancelled"
+  | "Refunded";
+
+export interface ClientOrderItem {
+  id: string;
+  name: string;
+  unitPrice: number;
+  quantity: number;
+}
+
+export interface ClientOrder {
+  id: string;
+  createdAt: string;
+  status: ClientOrderStatus | number | string;
+  totalPrice: number | null;
+  branchId: string | null;
+  items: ClientOrderItem[];
+}
+
 export const apiCompanies = createApi({
   reducerPath: "apiCompanies",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Companies", "CompanyMenu", "Cart"],
+  tagTypes: ["Companies", "CompanyMenu", "Cart", "Orders"],
 
   endpoints: (builder) => ({
     getCompanies: builder.query<ClientCompany[], ClientAddressQuery>({
@@ -166,7 +194,12 @@ export const apiCompanies = createApi({
           method: "POST",
         };
       },
-      invalidatesTags: ["Cart"],
+      invalidatesTags: ["Cart", "Orders"],
+    }),
+
+    getMyOrders: builder.query<ClientOrder[], void>({
+      query: () => "/api/client/companies/orders-list",
+      providesTags: ["Orders"],
     }),
   }),
 });
@@ -180,4 +213,5 @@ export const {
   useRemoveCartItemMutation,
   useClearCartMutation,
   useCreateOrderMutation,
+  useGetMyOrdersQuery,
 } = apiCompanies;

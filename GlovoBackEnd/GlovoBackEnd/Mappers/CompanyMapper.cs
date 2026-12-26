@@ -72,6 +72,15 @@ public static class CompanyMapper
         return clientCartItemEntity;
     }
 
+    public static OrderItemDto ToClientOrderItemDto(this ClientOrderItemEntity orderItemEntity)
+        => new (orderItemEntity.Id, orderItemEntity.ProductName, orderItemEntity.UnitPrice, orderItemEntity.Quantity);
+
+    public static ClientOrderDto ToClientOrderDto(this ClientOrderEntity orderEntity)
+    => new (orderEntity.Id, orderEntity.DateCreated,
+            orderEntity.Status, orderEntity.TotalPrice,  orderEntity.BranchId,
+            orderEntity.ClientOrderItems.Select(x=>x.ToClientOrderItemDto()).ToList());
+       
+
     
     
         

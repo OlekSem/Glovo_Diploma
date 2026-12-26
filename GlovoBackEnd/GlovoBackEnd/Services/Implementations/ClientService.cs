@@ -92,4 +92,18 @@ public class ClientService(AppDbContext dbContext, IAuthService authService, Bra
 
 
     }
+
+    public async Task<IReadOnlyList<ClientOrderDto>> GetMyOrders(CancellationToken cancellationToken)
+    {
+        var userId = await authService.GetUserIdAsync();
+        if(userId == null) throw new InvalidOperationException("No auth user");
+        var orders = await dbContext.Orders
+            .AsNoTracking()
+            .Where(x=>!x.IsDeleted && userId == x.UserId)
+            .Include(x=>x.ClientOrderItems)
+            .ToListAsync(cancellationToken);
+        
+        return orders.Select(x=>x.ToClientOrderDto()).ToList();
+        
+    }
 }

@@ -3,7 +3,11 @@ import { ActivityIndicator, View } from "react-native";
 import { getSecureStore } from "@/utils/secureStore";
 import { router } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
-import { useGetCartQuery } from "@/store/service/apiCompanies";
+import {
+  useGetCartQuery,
+  useGetMyOrdersQuery,
+} from "@/store/service/apiCompanies";
+import { isOrderActive } from "@/features/orders/utils/orderStatus";
 
 export default function TabsLayout() {
   const [isLoading, setIsLoading] = useState(true);
@@ -29,10 +33,16 @@ export default function TabsLayout() {
   }, []);
 
   const { data: cart } = useGetCartQuery(undefined, { skip: isLoading });
+  const { data: orders } = useGetMyOrdersQuery(undefined, { skip: isLoading });
 
   const totalCartQuantity = useMemo(
     () => (cart?.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
     [cart]
+  );
+
+  const activeOrdersCount = useMemo(
+    () => (orders ?? []).filter((order) => isOrderActive(order.status)).length,
+    [orders]
   );
 
   if (isLoading) {
@@ -54,6 +64,13 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={"cart.fill"} />
         <NativeTabs.Trigger.Badge hidden={totalCartQuantity === 0}>
           {totalCartQuantity > 0 ? String(totalCartQuantity) : undefined}
+        </NativeTabs.Trigger.Badge>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="orders">
+        <NativeTabs.Trigger.Label>Замовлення</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={"bag.fill"} />
+        <NativeTabs.Trigger.Badge hidden={activeOrdersCount === 0}>
+          {activeOrdersCount > 0 ? String(activeOrdersCount) : undefined}
         </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
