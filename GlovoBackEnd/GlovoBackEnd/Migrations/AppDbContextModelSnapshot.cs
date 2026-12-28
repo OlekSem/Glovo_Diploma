@@ -35,6 +35,9 @@ namespace GlovoBackEnd.Migrations
                     b.Property<bool>("CourierConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTime?>("PreparingAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("ReadyAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -172,6 +175,9 @@ namespace GlovoBackEnd.Migrations
                     b.Property<Guid?>("BranchId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("text");
+
                     b.Property<Guid?>("CourierId")
                         .HasColumnType("uuid");
 
@@ -180,6 +186,9 @@ namespace GlovoBackEnd.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");

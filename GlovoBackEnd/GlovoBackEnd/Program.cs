@@ -197,6 +197,7 @@ catch (Exception ex)
 builder.Services.AddAuthorization();
 builder.Services.AddSignalR();
 builder.Services.AddScoped<BranchOrderNotifications>();
+builder.Services.AddHostedService<CourierSearchTimeoutService>();
 builder.Services.AddHttpContextAccessor();
 // Jwt Token Service
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();

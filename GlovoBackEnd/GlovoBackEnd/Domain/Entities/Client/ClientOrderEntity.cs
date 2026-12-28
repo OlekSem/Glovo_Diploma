@@ -19,4 +19,6 @@ public class ClientOrderEntity : BaseEntity<Guid>
     public Guid? BranchId { get; set; }
     
     public OrderStatus Status { get; set; }
+    public DateTime? PaidAt { get; set; }
+    public string? CancellationReason { get; set; }
 }

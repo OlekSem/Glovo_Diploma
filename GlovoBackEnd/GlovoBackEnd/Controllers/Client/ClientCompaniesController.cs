@@ -83,8 +83,21 @@ public class ClientCompaniesController(IClientService clientService,  ICartServi
                 message = "Оберіть хоча б один товар із кошика для оформлення замовлення."
             });
         }
+        catch (InvalidOperationException ex) when (ex.Message == "Cart item unavailable")
+        {
+            return BadRequest(new { code = "ITEM_UNAVAILABLE", message = "Один або кілька обраних товарів більше недоступні. Оновіть кошик." });
+        }
     }
     [HttpGet("orders-list")]
     public async Task<IActionResult> GetMyOrders(CancellationToken cancellationToken)
         => Ok(await clientService.GetMyOrders(cancellationToken));
+
+    [HttpPost("orders/{orderId:guid}/pay")]
+    public async Task<IActionResult> MarkOrderPaid(Guid orderId, CancellationToken cancellationToken)
+        => await clientService.MarkOrderPaid(orderId, cancellationToken) switch
+        {
+            MarkOrderPaidResult.Paid => Ok(new { message = "Оплату замовлення підтверджено." }),
+            MarkOrderPaidResult.NotFound => NotFound(new { message = "Замовлення не знайдено." }),
+            _ => Conflict(new { message = "Замовлення не очікує оплати." })
+        };
 }

@@ -9,5 +9,6 @@ public class BranchOrderEntity
     public CompanyBranchEntity Branch { get; set; } = null!;
     // Temporary placeholder until the courier workflow assigns and confirms a courier.
     public bool CourierConfirmed { get; set; } = true;
+    public DateTime? PreparingAt { get; set; }
     public DateTime? ReadyAt { get; set; }
 }

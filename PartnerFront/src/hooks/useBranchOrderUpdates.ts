@@ -18,7 +18,7 @@ export function useBranchOrderUpdates(companyId: string, branchId: string): Conn
             .withUrl(`${APP_ENV.API_URL}/hubs/partner/branch-orders`, {withCredentials: true})
             .configureLogging(LogLevel.Warning)
             .build();
-        const refresh = () => dispatch(companyApi.util.invalidateTags([{type: "BranchOrders", id: branchId}]));
+        const refresh = () => { dispatch(companyApi.util.invalidateTags([{type: "BranchOrders", id: branchId}])); };
         const scheduleRetry = () => {
             if (disposed || retryTimer) return;
             setStatus("reconnecting");

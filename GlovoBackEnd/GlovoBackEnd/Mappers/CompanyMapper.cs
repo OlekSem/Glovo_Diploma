@@ -78,7 +78,7 @@ public static class CompanyMapper
     public static ClientOrderDto ToClientOrderDto(this ClientOrderEntity orderEntity)
     => new (orderEntity.Id, orderEntity.DateCreated,
             orderEntity.Status, orderEntity.TotalPrice,  orderEntity.BranchId,
-            orderEntity.ClientOrderItems.Select(x=>x.ToClientOrderItemDto()).ToList());
+            orderEntity.ClientOrderItems.Select(x=>x.ToClientOrderItemDto()).ToList(), orderEntity.CancellationReason);
        
 
     
