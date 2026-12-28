@@ -105,6 +105,7 @@ export interface ClientOrder {
   totalPrice: number | null;
   branchId: string | null;
   items: ClientOrderItem[];
+  cancellationReason?: string | null;
 }
 
 export const apiCompanies = createApi({
@@ -201,6 +202,13 @@ export const apiCompanies = createApi({
       query: () => "/api/client/companies/orders-list",
       providesTags: ["Orders"],
     }),
+    markOrderPaid: builder.mutation<MessageResponse, string>({
+      query: (orderId) => ({
+        url: `/api/client/companies/orders/${encodeURIComponent(orderId)}/pay`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Orders"],
+    }),
   }),
 });
 
@@ -214,4 +222,5 @@ export const {
   useClearCartMutation,
   useCreateOrderMutation,
   useGetMyOrdersQuery,
+  useMarkOrderPaidMutation,
 } = apiCompanies;

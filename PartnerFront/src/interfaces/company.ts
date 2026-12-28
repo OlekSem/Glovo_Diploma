@@ -107,6 +107,11 @@ export interface BranchMenuProduct { id: string; name: string; description: stri
 export interface BranchOrder {
     id: string;
     dateCreated: string;
+    paidAt: string;
+    status: "Paid" | "Preparing" | "ReadyForPickup" | "CourierAssigned" | "InDelivery" | "Delivered" | "Cancelled" | "Refunded";
+    courierAssigned: boolean;
+    preparingAt: string | null;
     readyAt: string | null;
+    cancellationReason: string | null;
     items: Array<{id: string; name: string; quantity: number}>;
 }

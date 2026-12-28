@@ -2,7 +2,9 @@ import React, { useState } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { THEME } from "@/constants/theme";
-import type { ClientOrder } from "@/store/service/apiCompanies";
+import PrimaryButton from "@/components/PrimaryButton";
+import { useMarkOrderPaidMutation, type ClientOrder } from "@/store/service/apiCompanies";
+import { getApiErrorMessage } from "@/utils/apiError";
 import {
   formatOrderDate,
   formatOrderPrice,
@@ -36,6 +38,8 @@ export default function OrderCard({
 }: OrderCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [iconFailed, setIconFailed] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [markOrderPaid, { isLoading: isPaying }] = useMarkOrderPaidMutation();
 
   const statusMeta = getOrderStatusMeta(order.status);
   const totalPrice = getOrderTotalPrice(order);
@@ -197,6 +201,30 @@ export default function OrderCard({
           </Text>
         </View>
       </View>
+
+      {statusMeta.key === "AwaitingPayment" ? (
+        <View style={{ marginTop: 14 }}>
+          <PrimaryButton
+            title="Підтвердити оплату (тест)"
+            loading={isPaying}
+            onPress={async () => {
+              setPaymentError(null);
+              try {
+                await markOrderPaid(order.id).unwrap();
+              } catch (error) {
+                setPaymentError(getApiErrorMessage(error));
+              }
+            }}
+          />
+          {paymentError ? <Text style={{ color: THEME.colors.error, marginTop: 8 }}>{paymentError}</Text> : null}
+        </View>
+      ) : null}
+
+      {statusMeta.key === "Cancelled" && order.cancellationReason ? (
+        <Text style={{ color: THEME.colors.error, marginTop: 8 }}>
+          Причина скасування: {order.cancellationReason}
+        </Text>
+      ) : null}
 
       {/* Branch address if resolved */}
       {branchInfo?.branchAddress ? (

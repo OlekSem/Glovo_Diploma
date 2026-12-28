@@ -112,6 +112,18 @@ export const companyApi = createApi({
             query: ({companyId, branchId, orderId}) => ({url: `/${companyId}/branches/${branchId}/orders/${orderId}/ready`, method: "PUT"}),
             invalidatesTags: (_result, _error, {branchId}) => [{type: "BranchOrders", id: branchId}],
         }),
+        markBranchOrderPreparing: builder.mutation<void, {companyId: string; branchId: string; orderId: string}>({
+            query: ({companyId, branchId, orderId}) => ({url: `/${companyId}/branches/${branchId}/orders/${orderId}/preparing`, method: "PUT"}),
+            invalidatesTags: (_result, _error, {branchId}) => [{type: "BranchOrders", id: branchId}],
+        }),
+        markBranchOrderPickedUp: builder.mutation<void, {companyId: string; branchId: string; orderId: string}>({
+            query: ({companyId, branchId, orderId}) => ({url: `/${companyId}/branches/${branchId}/orders/${orderId}/picked-up`, method: "PUT"}),
+            invalidatesTags: (_result, _error, {branchId}) => [{type: "BranchOrders", id: branchId}],
+        }),
+        cancelBranchOrder: builder.mutation<void, {companyId: string; branchId: string; orderId: string; reason: string}>({
+            query: ({companyId, branchId, orderId, reason}) => ({url: `/${companyId}/branches/${branchId}/orders/${orderId}/cancel`, method: "POST", body: {reason}}),
+            invalidatesTags: (_result, _error, {branchId}) => [{type: "BranchOrders", id: branchId}],
+        }),
         getBranchMenuCategories: builder.query<BranchMenuCategory[], {companyId: string; branchId: string}>({ query: ({companyId, branchId}) => `/${companyId}/branches/${branchId}/menu/categories`, providesTags: ["CompanyBranches"] }),
         setBranchMenuCategory: builder.mutation<void, {companyId: string; branchId: string; categoryId: string; isAvailable: boolean}>({ query: ({companyId, branchId, categoryId, isAvailable}) => ({url: `/${companyId}/branches/${branchId}/menu/categories/${categoryId}`, method: "PUT", body: {isAvailable}}), invalidatesTags: ["CompanyBranches"] }),
         getBranchMenuProducts: builder.query<BranchMenuProduct[], {companyId: string; branchId: string; categoryId: string}>({ query: ({companyId, branchId, categoryId}) => `/${companyId}/branches/${branchId}/menu/categories/${categoryId}/products`, providesTags: ["CompanyBranches"] }),
@@ -142,6 +154,6 @@ export const {
     useCreateProductAddonGroupMutation,
     useDeleteProductAddonGroupMutation,
     useUpdateProductAddonGroupMutation,
-    useGetBranchOrdersQuery, useMarkBranchOrderReadyMutation,
+    useGetBranchOrdersQuery, useMarkBranchOrderReadyMutation, useMarkBranchOrderPreparingMutation, useMarkBranchOrderPickedUpMutation, useCancelBranchOrderMutation,
     useGetBranchMenuCategoriesQuery, useSetBranchMenuCategoryMutation, useGetBranchMenuProductsQuery, useSetBranchMenuProductMutation,
 } = companyApi;
